@@ -76,11 +76,21 @@ interface SupabaseApi {
         @Body imagen: RequestBody
     )
 
-    @GET("rest/v1/pedidos?select=*&order=creado_at.desc")
+    @GET(
+        "rest/v1/pedidos?select=*,pedido_items(" +
+            "id,oferta_id,nombre_oferta,cantidad,precio_unitario," +
+            "ahorro_unitario,peso_kg_unitario)&order=creado_at.desc"
+    )
     suspend fun obtenerPedidos(@Header("Authorization") token: String): List<PedidoDto>
 
     @POST("rest/v1/rpc/reservar_oferta")
     suspend fun reservarOferta(
+        @Header("Authorization") token: String,
+        @Body datos: Map<String, Any>
+    ): List<PedidoDto>
+
+    @POST("rest/v1/rpc/reservar_carrito")
+    suspend fun reservarCarrito(
         @Header("Authorization") token: String,
         @Body datos: Map<String, Any>
     ): List<PedidoDto>

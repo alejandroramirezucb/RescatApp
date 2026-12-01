@@ -2,6 +2,7 @@ package com.rescatapp.core.data
 
 import com.rescatapp.core.model.EstadoPagoSimulado
 import com.rescatapp.core.model.EstadoPedido
+import com.rescatapp.core.model.ItemCarrito
 import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.model.ResultadoOperacion
 import java.io.IOException
@@ -103,5 +104,24 @@ class RepositorioPedidosTest {
         val resultado = repositorio.reservar(13)
 
         assertTrue((resultado as ResultadoOperacion.Error).mensaje.contains("conectarnos"))
+    }
+
+    @Test
+    fun reservarCarritoYCancelarRestauraElStockDeTodosLosItems() = runTest {
+        val croissants = api.ofertas.first { it.id == 13 }
+        val sorpresa = api.ofertas.first { it.id == 14 }
+
+        val resultado = repositorio.reservarCarrito(
+            listOf(ItemCarrito(croissants, 2), ItemCarrito(sorpresa, 3))
+        )
+
+        val pedido = (resultado as ResultadoOperacion.Exito).valor as Pedido
+        assertEquals(1, api.ofertas.first { it.id == 13 }.cantidadDisponible)
+        assertEquals(2, api.ofertas.first { it.id == 14 }.cantidadDisponible)
+
+        repositorio.cancelar(pedido.id)
+
+        assertEquals(3, api.ofertas.first { it.id == 13 }.cantidadDisponible)
+        assertEquals(5, api.ofertas.first { it.id == 14 }.cantidadDisponible)
     }
 }

@@ -21,5 +21,18 @@ data class Carrito(val items: List<ItemCarrito> = emptyList()) {
     val comercios: String
         get() = items.map { it.oferta.comercio }.distinct().joinToString(", ")
 
+    val comercioActual: String?
+        get() = items.firstOrNull()?.oferta?.comercio
+
+    fun acepta(oferta: Oferta): Boolean {
+        val primera = items.firstOrNull()?.oferta ?: return true
+        val propietarioActual = primera.propietarioId?.takeIf { it.isNotBlank() }
+        val propietarioNuevo = oferta.propietarioId?.takeIf { it.isNotBlank() }
+        if (propietarioActual != null && propietarioNuevo != null) {
+            return propietarioActual == propietarioNuevo
+        }
+        return oferta.comercio.equals(primera.comercio, ignoreCase = true)
+    }
+
     fun cantidadDe(ofertaId: Int): Int = items.find { it.oferta.id == ofertaId }?.cantidad ?: 0
 }

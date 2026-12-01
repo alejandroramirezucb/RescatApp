@@ -15,6 +15,9 @@ class ConfirmarCarritoUseCase @Inject constructor(
     suspend operator fun invoke(): ResultadoOperacion {
         runCatching { repositorioOfertas.sincronizar() }
         val carrito = repositorioCarrito.carrito.value
+        if (carrito.items.isEmpty()) {
+            return ResultadoOperacion.Error("Tu carrito está vacío.")
+        }
         carrito.items.forEach { item ->
             val oferta = repositorioOfertas.obtenerPorId(item.oferta.id).first()
             val disponible = oferta?.cantidadDisponible ?: 0
@@ -24,20 +27,14 @@ class ConfirmarCarritoUseCase @Inject constructor(
                 )
             }
         }
-        try {
-            carrito.items.forEach { item ->
-                repeat(item.cantidad) { reservadas ->
-                    val resultado = repositorioPedidos.reservar(item.oferta.id)
-                    if (resultado is ResultadoOperacion.Error) {
-                        repositorioCarrito.cambiarCantidad(item.oferta, item.cantidad - reservadas)
-                        return resultado
-                    }
-                }
-                repositorioCarrito.eliminar(item.oferta.id)
+        return try {
+            val resultado = repositorioPedidos.reservarCarrito(carrito.items)
+            if (resultado is ResultadoOperacion.Exito) {
+                repositorioCarrito.limpiar()
             }
+            resultado
         } finally {
             runCatching { repositorioOfertas.sincronizar() }
         }
-        return ResultadoOperacion.Exito(carrito.unidades)
     }
 }

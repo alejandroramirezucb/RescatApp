@@ -16,6 +16,12 @@ interface NotificacionDao {
     @Query("DELETE FROM notificaciones WHERE id NOT IN (:ids)")
     suspend fun eliminarExcepto(ids: List<String>)
 
+    @Query("DELETE FROM notificaciones WHERE id = :id")
+    suspend fun eliminarPorId(id: String)
+
+    @Query("DELETE FROM notificaciones")
+    suspend fun eliminarTodas()
+
     @Query("SELECT * FROM notificaciones WHERE rolDestino = :rol ORDER BY fechaHora DESC")
     fun observarPorRol(rol: RolUsuario): Flow<List<NotificacionEntity>>
 

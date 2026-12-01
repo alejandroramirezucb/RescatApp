@@ -2,17 +2,21 @@ package com.rescatapp.features.perfil.ui
 
 import com.rescatapp.ReglaDispatcherPrincipal
 import com.rescatapp.core.data.RepositorioAutenticacion
+import com.rescatapp.core.data.RepositorioCarrito
 import com.rescatapp.core.data.SupabaseApiFalsa
 import com.rescatapp.core.data.USUARIO_PRUEBA
+import com.rescatapp.core.data.crearRepositorioNotificaciones
 import com.rescatapp.core.data.crearRepositorioOfertas
 import com.rescatapp.core.data.crearRepositorioPedidos
 import com.rescatapp.core.data.local.FakeSesionDao
+import com.rescatapp.core.data.ofertasDeEjemplo
 import com.rescatapp.core.data.pedidosDeEjemplo
 import com.rescatapp.core.data.sesionDePrueba
 import com.rescatapp.core.domain.CalcularImpactoUseCase
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.RolUsuario
 import com.rescatapp.observarDuranteLaPrueba
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,6 +34,9 @@ class PerfilViewModelTest {
 
     private val fakeSesionDao = FakeSesionDao()
     private val repositorioAutenticacion = RepositorioAutenticacion(api, fakeSesionDao)
+    private val repositorioCarrito = RepositorioCarrito()
+    private val repositorioNotificaciones =
+        crearRepositorioNotificaciones(api = api, autenticacion = repositorioAutenticacion)
 
     @Test
     fun muestraElImpactoDeLosPedidosDeEjemplo() = runTest {
@@ -98,6 +105,7 @@ class PerfilViewModelTest {
     fun cerrarSesionLimpiaLaSesionEnPerfil() = runTest {
         val viewModel = crearViewModel()
         observarDuranteLaPrueba(viewModel.uiState)
+        repositorioCarrito.agregar(ofertasDeEjemplo.first())
 
         fakeSesionDao.guardarSesion(
             sesionDePrueba().copy(
@@ -113,6 +121,8 @@ class PerfilViewModelTest {
 
         assertFalse(viewModel.uiState.value.estaAutenticado)
         assertNull(viewModel.uiState.value.sesion)
+        assertTrue(repositorioCarrito.carrito.value.items.isEmpty())
+        assertTrue(repositorioPedidos.pedidos.first().isEmpty())
     }
 
     @Test
@@ -138,6 +148,8 @@ class PerfilViewModelTest {
         repositorioPedidos,
         CalcularImpactoUseCase(),
         repositorioAutenticacion,
-        crearRepositorioOfertas(api = api, autenticacion = repositorioAutenticacion)
+        crearRepositorioOfertas(api = api, autenticacion = repositorioAutenticacion),
+        repositorioCarrito,
+        repositorioNotificaciones
     )
 }

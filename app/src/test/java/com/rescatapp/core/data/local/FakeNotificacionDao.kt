@@ -22,6 +22,14 @@ class FakeNotificacionDao(notificacionesIniciales: List<Notificacion> = emptyLis
         entidades.update { lista -> lista.filter { it.id in ids } }
     }
 
+    override suspend fun eliminarPorId(id: String) {
+        entidades.update { lista -> lista.filterNot { it.id == id } }
+    }
+
+    override suspend fun eliminarTodas() {
+        entidades.value = emptyList()
+    }
+
     override fun observarPorRol(rol: RolUsuario): Flow<List<NotificacionEntity>> =
         entidades.map { lista ->
             lista.filter { it.rolDestino == rol }.sortedByDescending { it.fechaHora }

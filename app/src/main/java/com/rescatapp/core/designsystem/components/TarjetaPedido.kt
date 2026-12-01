@@ -1,5 +1,6 @@
 package com.rescatapp.core.designsystem.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -7,14 +8,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
@@ -30,6 +36,7 @@ import com.rescatapp.core.util.formatearHorario
 fun TarjetaPedido(
     pedido: Pedido,
     modifier: Modifier = Modifier,
+    onVerDetalle: (() -> Unit)? = null,
     contenidoInferior: @Composable ColumnScope.() -> Unit = {}
 ) {
     Card(
@@ -39,8 +46,13 @@ fun TarjetaPedido(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
+        val modificadorResumen = if (onVerDetalle != null) {
+            Modifier.fillMaxWidth().clickable(onClick = onVerDetalle).padding(16.dp)
+        } else {
+            Modifier.fillMaxWidth().padding(16.dp)
+        }
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = modificadorResumen,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ImagenCategoria(
@@ -55,12 +67,21 @@ fun TarjetaPedido(
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = pedido.nombreOferta,
+                        text = pedido.tituloResumen,
                         style = MaterialTheme.typography.titleMedium
                     )
+                    pedido.subtituloProductos?.let { subtitulo ->
+                        Text(
+                            text = subtitulo,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     Text(
                         text = pedido.precioPagado.formatearDinero(),
                         style = MaterialTheme.typography.titleLarge,
@@ -84,9 +105,33 @@ fun TarjetaPedido(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                if (onVerDetalle != null) {
+                    IndicadorVerEspecificaciones()
+                }
             }
         }
         Column(modifier = Modifier.fillMaxWidth(), content = contenidoInferior)
+    }
+}
+
+@Composable
+fun IndicadorVerEspecificaciones(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = "Ver especificaciones",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(16.dp)
+        )
     }
 }
 

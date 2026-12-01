@@ -3,6 +3,8 @@ package com.rescatapp.features.perfil.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rescatapp.core.data.RepositorioAutenticacion
+import com.rescatapp.core.data.RepositorioCarrito
+import com.rescatapp.core.data.RepositorioNotificaciones
 import com.rescatapp.core.data.RepositorioOfertas
 import com.rescatapp.core.data.RepositorioPedidos
 import com.rescatapp.core.domain.CalcularImpactoUseCase
@@ -22,10 +24,12 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class PerfilViewModel @Inject constructor(
-    repositorioPedidos: RepositorioPedidos,
+    private val repositorioPedidos: RepositorioPedidos,
     private val calcularImpacto: CalcularImpactoUseCase,
     private val repositorioAutenticacion: RepositorioAutenticacion,
-    private val repositorioOfertas: RepositorioOfertas
+    private val repositorioOfertas: RepositorioOfertas,
+    private val repositorioCarrito: RepositorioCarrito,
+    private val repositorioNotificaciones: RepositorioNotificaciones
 ) : ViewModel() {
     private val puntoElegido = MutableStateFlow<Pair<Double, Double>?>(null)
     private val mensaje = MutableStateFlow<String?>(null)
@@ -46,7 +50,12 @@ class PerfilViewModel @Inject constructor(
     )
 
     fun cerrarSesion() {
-        viewModelScope.launch { repositorioAutenticacion.cerrarSesion() }
+        viewModelScope.launch {
+            repositorioAutenticacion.cerrarSesion()
+            repositorioCarrito.limpiar()
+            repositorioPedidos.limpiarLocal()
+            repositorioNotificaciones.limpiarLocal()
+        }
     }
 
     fun elegirUbicacion(latitud: Double, longitud: Double) {

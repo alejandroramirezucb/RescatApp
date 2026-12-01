@@ -103,7 +103,7 @@ class CarritoViewModel @Inject constructor(
             try {
                 mensaje.value = when (val resultado = confirmarCarrito()) {
                     is ResultadoOperacion.Exito ->
-                        "Reservaste ${resultado.valor} productos. Puedes verlos en Pedidos."
+                        "Pedido confirmado. Puedes verlo en Pedidos."
 
                     is ResultadoOperacion.Error -> resultado.mensaje
                 }

@@ -25,17 +25,45 @@ class RepositorioNotificacionesTest {
     private val api = SupabaseApiFalsa(
         notificaciones = listOf(notificacion("antigua", LocalDateTime.now().minusDays(1)))
     )
-    private val repositorio = crearRepositorioNotificaciones(api = api)
+    private val registro = FakeRegistroNotificacionesMostradas(inicializadoPorDefecto = true)
+    private val repositorio = crearRepositorioNotificaciones(
+        api = api,
+        registroMostradas = registro
+    )
 
     @Test
     fun sincronizarDevuelveSoloLasNotificacionesNuevasSinLeer() = runTest {
-        api.notificaciones.add(notificacion("nueva", LocalDateTime.now().plusMinutes(1)))
+        registro.marcarMostradas(USUARIO_PRUEBA, listOf("antigua"))
+        api.notificaciones.add(notificacion("nueva", LocalDateTime.now().minusMinutes(5)))
         api.notificaciones.add(notificacion("leida", LocalDateTime.now().plusMinutes(1), true))
 
         val nuevas = repositorio.sincronizar()
 
         assertEquals(listOf("nueva"), nuevas.map { it.id })
         assertEquals(2, repositorio.contarNoLeidas(RolUsuario.CLIENTE).first())
+
+        val segundaSincronizacion = repositorio.sincronizar()
+        assertTrue(segundaSincronizacion.isEmpty())
+    }
+
+    @Test
+    fun alVolverAIniciarSesionNoDisparaNotificacionesYaMostradasOAnteriores() = runTest {
+        val registroPersistido = FakeRegistroNotificacionesMostradas()
+        val primerRepo = crearRepositorioNotificaciones(
+            api = api,
+            registroMostradas = registroPersistido
+        )
+        assertTrue(primerRepo.sincronizar().isEmpty())
+
+        api.notificaciones.add(notificacion("lasana", LocalDateTime.now().minusMinutes(2)))
+        val repoReingreso = crearRepositorioNotificaciones(
+            api = api,
+            registroMostradas = registroPersistido
+        )
+
+        val nuevasAlReingresar = repoReingreso.sincronizar()
+        assertEquals(listOf("lasana"), nuevasAlReingresar.map { it.id })
+        assertTrue(repoReingreso.sincronizar().isEmpty())
     }
 
     @Test
@@ -43,6 +71,13 @@ class RepositorioNotificacionesTest {
         repositorio.marcarComoLeida("antigua")
 
         assertEquals(0, repositorio.contarNoLeidas(RolUsuario.CLIENTE).first())
+    }
+
+    @Test
+    fun eliminarBorraDeRoomInmediatamente() = runTest {
+        repositorio.eliminar("antigua")
+
+        assertTrue(repositorio.observarPorRol(RolUsuario.CLIENTE).first().isEmpty())
     }
 
     @Test

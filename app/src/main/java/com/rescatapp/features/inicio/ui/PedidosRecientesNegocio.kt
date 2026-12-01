@@ -17,7 +17,10 @@ import com.rescatapp.core.designsystem.theme.bordeTarjeta
 import com.rescatapp.core.model.Pedido
 
 @Composable
-internal fun PedidosRecientesNegocio(pedidos: List<Pedido>) {
+internal fun PedidosRecientesNegocio(
+    pedidos: List<Pedido>,
+    onVerDetalle: ((Pedido) -> Unit)? = null
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text = "Pedidos recientes", style = MaterialTheme.typography.titleMedium)
         Text(
@@ -29,7 +32,10 @@ internal fun PedidosRecientesNegocio(pedidos: List<Pedido>) {
             EstadoSinPedidos()
         } else {
             pedidos.forEach { pedido ->
-                TarjetaPedido(pedido) {
+                TarjetaPedido(
+                    pedido = pedido,
+                    onVerDetalle = onVerDetalle?.let { accion -> { accion(pedido) } }
+                ) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     DetallesClientePedido(pedido, Modifier.padding(16.dp))
                     Text(

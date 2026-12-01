@@ -25,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rescatapp.core.designsystem.components.AvisoTemporal
 import com.rescatapp.core.designsystem.components.EstadoVacio
+import com.rescatapp.core.designsystem.components.HojaDetallePedido
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.Pedido
 
@@ -32,8 +33,29 @@ import com.rescatapp.core.model.Pedido
 fun PedidosScreen(viewModel: PedidosViewModel = hiltViewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
+    var pedidoParaConfirmarAvance by remember { mutableStateOf<Pedido?>(null) }
     var pedidoParaConfirmarRetiro by remember { mutableStateOf<Pedido?>(null) }
     var pedidoParaCancelar by remember { mutableStateOf<Pedido?>(null) }
+    var pedidoDetalleSeleccionado by remember { mutableStateOf<Pedido?>(null) }
+
+    pedidoDetalleSeleccionado?.let { pedido ->
+        HojaDetallePedido(
+            pedido = pedido,
+            esNegocio = estado.esNegocio,
+            onDescartar = { pedidoDetalleSeleccionado = null }
+        )
+    }
+
+    pedidoParaConfirmarAvance?.let { pedido ->
+        DialogoConfirmarAvance(
+            pedido = pedido,
+            onConfirmar = {
+                pedidoParaConfirmarAvance = null
+                viewModel.avanzar(pedido.id)
+            },
+            onDescartar = { pedidoParaConfirmarAvance = null }
+        )
+    }
 
     pedidoParaConfirmarRetiro?.let { pedido ->
         DialogoConfirmarRetiro(
@@ -106,15 +128,20 @@ fun PedidosScreen(viewModel: PedidosViewModel = hiltViewModel()) {
                                 if (pedido.estado == EstadoPedido.LISTO) {
                                     pedidoParaConfirmarRetiro = pedido
                                 } else {
-                                    viewModel.avanzar(pedido.id)
+                                    pedidoParaConfirmarAvance = pedido
                                 }
                             },
-                            onCancelar = { pedido -> pedidoParaCancelar = pedido }
+                            onCancelar = { pedido -> pedidoParaCancelar = pedido },
+                            onVerDetalle = { pedidoDetalleSeleccionado = it.pedido }
                         )
                     }
 
                     PestanaPedidos.HISTORIAL -> items(estado.historial, key = { it.id }) {
-                        TarjetaPedidoHistorial(it, esNegocio = estado.esNegocio)
+                        TarjetaPedidoHistorial(
+                            pedido = it,
+                            esNegocio = estado.esNegocio,
+                            onVerDetalle = { pedidoDetalleSeleccionado = it }
+                        )
                     }
                 }
             }

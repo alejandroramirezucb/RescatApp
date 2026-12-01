@@ -4,6 +4,7 @@ import com.rescatapp.core.data.remote.NegocioOfertaDto
 import com.rescatapp.core.data.remote.NotificacionDto
 import com.rescatapp.core.data.remote.OfertaDto
 import com.rescatapp.core.data.remote.PedidoDto
+import com.rescatapp.core.data.remote.PedidoItemDto
 import com.rescatapp.core.data.remote.TokenDto
 import com.rescatapp.core.data.remote.UsuarioDto
 import com.rescatapp.core.model.Categoria
@@ -48,7 +49,18 @@ fun Pedido.aDto() = PedidoDto(
     ).toOffsetDateTime().toString(),
     clienteNombre,
     clienteTelefono,
-    estadoPagoSimulado.name
+    estadoPagoSimulado.name,
+    items.takeIf { it.isNotEmpty() }?.mapIndexed { idx, item ->
+        PedidoItemDto(
+            id = idx + 1,
+            ofertaId = item.ofertaId,
+            nombreOferta = item.nombre,
+            cantidad = item.cantidad,
+            precioUnitario = item.precioUnitario,
+            ahorroUnitario = item.ahorroUnitario,
+            pesoKgUnitario = item.pesoKgUnitario
+        )
+    }
 )
 
 fun Notificacion.aDto() = NotificacionDto(

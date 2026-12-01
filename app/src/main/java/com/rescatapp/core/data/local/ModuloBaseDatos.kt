@@ -20,7 +20,7 @@ object ModuloBaseDatos {
             contexto,
             RescatAppDatabase::class.java,
             RescatAppDatabase.NOMBRE_BASE_DATOS
-        ).addMigrations(MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8)
+        ).addMigrations(MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

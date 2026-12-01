@@ -1,5 +1,6 @@
 package com.rescatapp.features.pedidos.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -22,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.components.DetallesClientePedido
 import com.rescatapp.core.designsystem.components.ImagenCategoria
+import com.rescatapp.core.designsystem.components.IndicadorVerEspecificaciones
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
 import com.rescatapp.core.model.Categoria
 import com.rescatapp.core.model.EstadoPagoSimulado
@@ -30,15 +32,23 @@ import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.util.formatearDinero
 
 @Composable
-internal fun TarjetaPedidoHistorial(pedido: Pedido, esNegocio: Boolean = false) {
+internal fun TarjetaPedidoHistorial(
+    pedido: Pedido,
+    esNegocio: Boolean = false,
+    onVerDetalle: (() -> Unit)? = null
+) {
     val textoGrande = LocalDensity.current.fontScale > 1.2f
+    val modificadorFila = Modifier
+        .height(IntrinsicSize.Min)
+        .heightIn(min = 112.dp)
+        .let { if (onVerDetalle != null) it.clickable(onClick = onVerDetalle) else it }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min).heightIn(min = 112.dp)) {
+        Row(modifier = modificadorFila) {
             ImagenCategoria(
                 categoria = pedido.categoria,
                 imagenUri = pedido.imagenUri,
@@ -56,6 +66,15 @@ internal fun TarjetaPedidoHistorial(pedido: Pedido, esNegocio: Boolean = false) 
                         NombrePedidoHistorial(pedido, Modifier.weight(1f))
                         PrecioPedidoHistorial(pedido)
                     }
+                }
+                pedido.subtituloProductos?.let { subtitulo ->
+                    Text(
+                        text = subtitulo,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Text(
                     text = pedido.comercio,
@@ -75,6 +94,9 @@ internal fun TarjetaPedidoHistorial(pedido: Pedido, esNegocio: Boolean = false) 
                 if (esNegocio) {
                     DetallesClientePedido(pedido)
                 }
+                if (onVerDetalle != null) {
+                    IndicadorVerEspecificaciones()
+                }
             }
         }
     }
@@ -83,7 +105,7 @@ internal fun TarjetaPedidoHistorial(pedido: Pedido, esNegocio: Boolean = false) 
 @Composable
 private fun NombrePedidoHistorial(pedido: Pedido, modifier: Modifier) {
     Text(
-        text = pedido.nombreOferta,
+        text = pedido.tituloResumen,
         style = MaterialTheme.typography.titleMedium,
         modifier = modifier,
         maxLines = 2,

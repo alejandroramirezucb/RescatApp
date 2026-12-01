@@ -1,6 +1,7 @@
 package com.rescatapp.core.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -8,6 +9,7 @@ class RepositorioCarritoTest {
     private val repositorio = RepositorioCarrito()
     private val packSorpresa = ofertasDeEjemplo.first { it.id == 14 }
     private val packCroissants = ofertasDeEjemplo.first { it.id == 13 }
+    private val pizzaFamiliar = ofertasDeEjemplo.first { it.id == 12 }
 
     @Test
     fun agregarDosOfertasCalculaTotalAhorroYUnidades() {
@@ -45,5 +47,27 @@ class RepositorioCarritoTest {
         repositorio.eliminar(14)
 
         assertEquals(listOf(13), repositorio.carrito.value.items.map { it.oferta.id })
+    }
+
+    @Test
+    fun rechazaOfertasDeOtroNegocioSinModificarElCarrito() {
+        assertTrue(repositorio.agregar(packSorpresa))
+
+        val aceptada = repositorio.agregar(pizzaFamiliar)
+
+        assertFalse(aceptada)
+        assertEquals(listOf(14), repositorio.carrito.value.items.map { it.oferta.id })
+        assertEquals("Panadería La Central", repositorio.carrito.value.comercioActual)
+    }
+
+    @Test
+    fun limpiarPermiteAgregarDeOtroNegocioLuego() {
+        repositorio.agregar(packSorpresa)
+
+        repositorio.limpiar()
+
+        assertTrue(repositorio.carrito.value.items.isEmpty())
+        assertTrue(repositorio.agregar(pizzaFamiliar))
+        assertEquals("Pizzería Don Marco", repositorio.carrito.value.comercioActual)
     }
 }

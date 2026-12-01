@@ -17,10 +17,11 @@ internal fun TarjetaPedidoActivo(
     activo: PedidoConProgreso,
     esNegocio: Boolean,
     onAvanzar: (Pedido) -> Unit,
-    onCancelar: (Pedido) -> Unit
+    onCancelar: (Pedido) -> Unit,
+    onVerDetalle: (() -> Unit)? = null
 ) {
     val pedido = activo.pedido
-    TarjetaPedido(pedido) {
+    TarjetaPedido(pedido = pedido, onVerDetalle = onVerDetalle) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         if (esNegocio) {
             DetallesClientePedido(pedido, Modifier.padding(16.dp))

@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.theme.bordeTarjeta
 
 @Composable
-internal fun EncabezadoPerfil(nombre: String, correo: String, inicial: String, esNegocio: Boolean) {
+internal fun EncabezadoPerfil(nombre: String, correo: String, inicial: String) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(text = "Mi perfil", style = MaterialTheme.typography.headlineSmall)
         Surface(
@@ -30,7 +30,7 @@ internal fun EncabezadoPerfil(nombre: String, correo: String, inicial: String, e
             Row(
                 modifier = Modifier.padding(20.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
@@ -44,19 +44,8 @@ internal fun EncabezadoPerfil(nombre: String, correo: String, inicial: String, e
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(
-                            text = if (esNegocio) "Perfil de negocio" else "Perfil de cliente",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
                     Text(text = nombre, style = MaterialTheme.typography.titleLarge)
                     if (correo.isNotBlank()) {
                         Text(

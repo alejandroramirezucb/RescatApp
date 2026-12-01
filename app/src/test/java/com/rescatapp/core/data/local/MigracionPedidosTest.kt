@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import com.rescatapp.core.data.pedidosDeEjemplo
+import com.rescatapp.core.model.DetalleItemPedido
 import com.rescatapp.core.model.EstadoPagoSimulado
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -84,7 +85,7 @@ class MigracionPedidosTest {
         helper.close()
 
         val database = Room.databaseBuilder(contexto, RescatAppDatabase::class.java, nombre)
-            .addMigrations(MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8)
+            .addMigrations(MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9)
             .allowMainThreadQueries()
             .build()
         try {
@@ -105,7 +106,11 @@ class MigracionPedidosTest {
             assertEquals("acceso", database.sesionDao().obtenerSesion()?.token)
             val nuevo = pedidosDeEjemplo.first().copy(
                 clienteNombre = "Ana Pérez",
-                clienteTelefono = "71234567"
+                clienteTelefono = "71234567",
+                items = listOf(
+                    DetalleItemPedido(1, "Pizza", 1, 25.0, 15.0, 0.5),
+                    DetalleItemPedido(2, "Lasaña", 2, 12.0, 8.0, 0.4)
+                )
             )
             database.pedidoDao().insertarTodos(listOf(nuevo.toEntity()))
             assertEquals(nuevo, database.pedidoDao().buscarPorId(nuevo.id)?.toDomain())

@@ -30,7 +30,9 @@ data class PedidoEntity(
     val clienteNombre: String? = null,
     val clienteTelefono: String? = null,
     @ColumnInfo(defaultValue = "'APROBADO'")
-    val estadoPagoSimulado: String = EstadoPagoSimulado.segun(estado).name
+    val estadoPagoSimulado: String = EstadoPagoSimulado.segun(estado).name,
+    @ColumnInfo(defaultValue = "'[]'")
+    val itemsJson: String = "[]"
 ) {
     fun toDomain(): Pedido = Pedido(
         id = id,
@@ -50,7 +52,8 @@ data class PedidoEntity(
         fechaRetiro = fechaRetiro,
         clienteNombre = clienteNombre,
         clienteTelefono = clienteTelefono,
-        estadoPagoSimulado = EstadoPagoSimulado.valueOf(estadoPagoSimulado)
+        estadoPagoSimulado = EstadoPagoSimulado.valueOf(estadoPagoSimulado),
+        items = RescatAppTypeConverters.deserializarItemsPedido(itemsJson)
     )
 }
 
@@ -72,5 +75,6 @@ fun Pedido.toEntity(): PedidoEntity = PedidoEntity(
     fechaRetiro = fechaRetiro,
     clienteNombre = clienteNombre,
     clienteTelefono = clienteTelefono,
-    estadoPagoSimulado = estadoPagoSimulado.name
+    estadoPagoSimulado = estadoPagoSimulado.name,
+    itemsJson = RescatAppTypeConverters.serializarItemsPedido(items)
 )

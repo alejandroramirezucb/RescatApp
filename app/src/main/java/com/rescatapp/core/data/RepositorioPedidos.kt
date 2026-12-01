@@ -5,6 +5,8 @@ import com.rescatapp.core.data.local.toEntity
 import com.rescatapp.core.data.remote.PedidoDto
 import com.rescatapp.core.data.remote.SupabaseApi
 import com.rescatapp.core.data.remote.mensajeDeError
+import com.rescatapp.core.model.DetalleItemPedido
+import com.rescatapp.core.model.ItemCarrito
 import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.model.ResultadoOperacion
 import java.util.UUID
@@ -40,6 +42,33 @@ class RepositorioPedidos @Inject constructor(
         )
     }
 
+    suspend fun reservarCarrito(items: List<ItemCarrito>) = operar(
+        itemsRespaldo = items.map {
+            DetalleItemPedido(
+                ofertaId = it.oferta.id,
+                nombre = it.oferta.nombre,
+                cantidad = it.cantidad,
+                precioUnitario = it.oferta.precioRescate,
+                ahorroUnitario = it.oferta.ahorroPorUnidad,
+                pesoKgUnitario = it.oferta.pesoKg
+            )
+        }
+    ) { token ->
+        api.reservarCarrito(
+            token,
+            mapOf(
+                "p_items" to items.map {
+                    mapOf("oferta_id" to it.oferta.id, "cantidad" to it.cantidad)
+                },
+                "p_solicitud_id" to UUID.randomUUID().toString()
+            )
+        )
+    }
+
+    suspend fun limpiarLocal() {
+        pedidoDao.eliminarExcepto(emptyList())
+    }
+
     suspend fun cancelar(id: Int) = operar { token ->
         api.cancelarPedido(token, mapOf("p_pedido_id" to id))
     }
@@ -55,20 +84,34 @@ class RepositorioPedidos @Inject constructor(
         )
     }
 
-    private suspend fun operar(accion: suspend (String) -> List<PedidoDto>): ResultadoOperacion =
-        try {
-            val pedido = accion(autenticacion.tokenObligatorio()).first().toDomain()
-            pedidoDao.insertarTodos(listOf(pedido.toEntity()))
-            try {
-                sincronizar()
-            } catch (cancelacion: CancellationException) {
-                throw cancelacion
-            } catch (_: Exception) {
+    private suspend fun operar(
+        itemsRespaldo: List<DetalleItemPedido> = emptyList(),
+        accion: suspend (String) -> List<PedidoDto>
+    ): ResultadoOperacion = try {
+        val respuesta = accion(autenticacion.tokenObligatorio()).first().toDomain()
+        val itemsPrevios = if (respuesta.items.isEmpty()) {
+            itemsRespaldo.ifEmpty {
+                pedidoDao.buscarPorId(respuesta.id)?.toDomain()?.items.orEmpty()
             }
-            ResultadoOperacion.Exito(pedido)
+        } else {
+            respuesta.items
+        }
+        val pedido = if (respuesta.items.isEmpty() && itemsPrevios.isNotEmpty()) {
+            respuesta.copy(items = itemsPrevios)
+        } else {
+            respuesta
+        }
+        pedidoDao.insertarTodos(listOf(pedido.toEntity()))
+        try {
+            sincronizar()
         } catch (cancelacion: CancellationException) {
             throw cancelacion
-        } catch (error: Exception) {
-            ResultadoOperacion.Error(mensajeDeError(error))
+        } catch (_: Exception) {
         }
+        ResultadoOperacion.Exito(pedido)
+    } catch (cancelacion: CancellationException) {
+        throw cancelacion
+    } catch (error: Exception) {
+        ResultadoOperacion.Error(mensajeDeError(error))
+    }
 }

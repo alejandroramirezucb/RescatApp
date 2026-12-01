@@ -58,6 +58,25 @@ class DetalleViewModelTest {
         assertNull(viewModel.uiState.value.mensaje)
     }
 
+    @Test
+    fun noPermiteAgregarOfertaDeOtroNegocioYMuestraAviso() = runTest {
+        val centralViewModel = crearViewModel(ofertaId = 13)
+        val otroNegocioViewModel = crearViewModel(ofertaId = 12)
+        observarDuranteLaPrueba(centralViewModel.uiState)
+        observarDuranteLaPrueba(otroNegocioViewModel.uiState)
+
+        centralViewModel.agregarAlCarrito()
+        otroNegocioViewModel.agregarAlCarrito()
+
+        val estadoOtro = otroNegocioViewModel.uiState.value
+        assertEquals(0, estadoOtro.enCarrito)
+        assertEquals(
+            "Tu carrito ya tiene productos de Panadería La Central. " +
+                "Finaliza o vacía el carrito para pedir en otro negocio.",
+            estadoOtro.mensaje
+        )
+    }
+
     private fun crearViewModel(ofertaId: Int) = DetalleViewModel(
         savedStateHandle = SavedStateHandle(mapOf(ArgumentosRuta.OFERTA_ID to ofertaId)),
         repositorioOfertas = crearRepositorioOfertas(),

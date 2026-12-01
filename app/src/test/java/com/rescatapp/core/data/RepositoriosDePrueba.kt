@@ -9,6 +9,7 @@ import com.rescatapp.core.model.Notificacion
 import com.rescatapp.core.model.Oferta
 import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.model.RolUsuario
+import com.rescatapp.core.notification.RegistroNotificacionesMostradas
 
 const val USUARIO_PRUEBA = "usuario-1"
 
@@ -44,8 +45,35 @@ fun crearRepositorioPedidos(
     autenticacion: RepositorioAutenticacion = crearAutenticacion(api)
 ) = RepositorioPedidos(api, FakePedidoDao(api.pedidos), autenticacion)
 
+class FakeRegistroNotificacionesMostradas(inicializadoPorDefecto: Boolean = false) :
+    RegistroNotificacionesMostradas {
+    private val inicializados = mutableSetOf<String>().apply {
+        if (inicializadoPorDefecto) add(USUARIO_PRUEBA)
+    }
+    private val mostradas = mutableMapOf<String, MutableSet<String>>()
+
+    override fun yaInicializado(usuarioId: String): Boolean = usuarioId in inicializados
+
+    override fun marcarInicializado(usuarioId: String) {
+        inicializados.add(usuarioId)
+    }
+
+    override fun fueMostrada(usuarioId: String, notificacionId: String): Boolean =
+        mostradas[usuarioId]?.contains(notificacionId) == true
+
+    override fun marcarMostradas(usuarioId: String, ids: Collection<String>) {
+        mostradas.getOrPut(usuarioId) { mutableSetOf() }.addAll(ids)
+    }
+}
+
 fun crearRepositorioNotificaciones(
     notificaciones: List<Notificacion> = emptyList(),
     api: SupabaseApiFalsa = SupabaseApiFalsa(notificaciones = notificaciones),
-    autenticacion: RepositorioAutenticacion = crearAutenticacion(api)
-) = RepositorioNotificaciones(api, FakeNotificacionDao(api.notificaciones), autenticacion)
+    autenticacion: RepositorioAutenticacion = crearAutenticacion(api),
+    registroMostradas: RegistroNotificacionesMostradas = FakeRegistroNotificacionesMostradas()
+) = RepositorioNotificaciones(
+    api,
+    FakeNotificacionDao(api.notificaciones),
+    autenticacion,
+    registroMostradas
+)

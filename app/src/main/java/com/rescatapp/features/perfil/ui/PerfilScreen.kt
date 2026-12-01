@@ -65,7 +65,7 @@ internal fun PerfilContenido(
                 .padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            EncabezadoPerfil(estado.nombre, estado.correo, estado.inicial, estado.esNegocio)
+            EncabezadoPerfil(estado.nombre, estado.correo, estado.inicial)
             IndicadoresPerfil(estado.impacto)
             InformacionCuenta(estado)
             if (estado.esNegocio && estado.estaAutenticado) {

@@ -5,6 +5,7 @@ import com.rescatapp.core.data.SupabaseApiFalsa
 import com.rescatapp.core.data.crearRepositorioOfertas
 import com.rescatapp.core.data.crearRepositorioPedidos
 import com.rescatapp.core.data.ofertasDeEjemplo
+import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.model.ResultadoOperacion
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -21,14 +22,20 @@ class ConfirmarCarritoUseCaseTest {
         ConfirmarCarritoUseCase(repositorioCarrito, repositorioOfertas, repositorioPedidos)
 
     @Test
-    fun reservaCadaUnidadDescuentaStockYVaciaElCarrito() = runTest {
+    fun reservaTodoEnUnUnicoPedidoConsolidadoDescuentaStockYVaciaElCarrito() = runTest {
         repositorioCarrito.cambiarCantidad(ofertasDeEjemplo.first { it.id == 13 }, 2)
         repositorioCarrito.agregar(ofertasDeEjemplo.first { it.id == 14 })
 
         val resultado = confirmarCarrito()
 
-        assertEquals(ResultadoOperacion.Exito(3), resultado)
-        assertEquals(3, repositorioPedidos.pedidos.first().size)
+        assertTrue(resultado is ResultadoOperacion.Exito)
+        val pedidos = repositorioPedidos.pedidos.first()
+        assertEquals(1, pedidos.size)
+        val pedido = pedidos.single() as Pedido
+        assertEquals("2x Pack Croissants, 1x Pack Sorpresa", pedido.nombreOferta)
+        assertEquals(55.0, pedido.precioPagado, 0.001)
+        assertEquals(50.0, pedido.ahorro, 0.001)
+        assertEquals(2.2, pedido.pesoKg, 0.001)
         assertEquals(1, repositorioOfertas.obtenerPorId(13).first()?.cantidadDisponible)
         assertEquals(4, repositorioOfertas.obtenerPorId(14).first()?.cantidadDisponible)
         assertTrue(repositorioCarrito.carrito.value.items.isEmpty())

@@ -49,7 +49,7 @@ class CarritoViewModelTest {
         val estado = viewModel.uiState.value
         assertFalse(estado.pasarela.visible)
         assertTrue(estado.carrito.items.isEmpty())
-        assertEquals("Reservaste 2 productos. Puedes verlos en Pedidos.", estado.mensaje)
+        assertEquals("Pedido confirmado. Puedes verlo en Pedidos.", estado.mensaje)
     }
 
     @Test

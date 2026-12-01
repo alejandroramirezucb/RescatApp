@@ -1,7 +1,10 @@
 package com.rescatapp.core.data.local
 
 import androidx.room.TypeConverter
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.rescatapp.core.model.Categoria
+import com.rescatapp.core.model.DetalleItemPedido
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.RolUsuario
 import com.rescatapp.core.model.TipoNotificacion
@@ -51,4 +54,19 @@ class RescatAppTypeConverters {
     @TypeConverter
     fun toLocalDateTime(valor: String): LocalDateTime =
         runCatching { LocalDateTime.parse(valor) }.getOrDefault(LocalDateTime.now())
+
+    companion object {
+        private val gson = Gson()
+        private val tipoListaItems = object : TypeToken<List<DetalleItemPedido>>() {}.type
+
+        fun serializarItemsPedido(items: List<DetalleItemPedido>): String =
+            if (items.isEmpty()) "[]" else gson.toJson(items, tipoListaItems)
+
+        fun deserializarItemsPedido(json: String): List<DetalleItemPedido> {
+            if (json.isBlank() || json == "[]") return emptyList()
+            return runCatching {
+                gson.fromJson<List<DetalleItemPedido>>(json, tipoListaItems).orEmpty()
+            }.getOrDefault(emptyList())
+        }
+    }
 }
