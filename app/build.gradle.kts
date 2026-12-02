@@ -30,35 +30,25 @@ val supabase = Properties().apply {
     val archivo = rootProject.file("supabase.local.properties")
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
-val keystoreProps = Properties().apply {
+val firma = Properties().apply {
     val archivo = rootProject.file("keystore.properties")
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 fun configuracionSupabase(nombre: String, porDefecto: String): String =
     "\"${System.getenv(nombre) ?: supabase.getProperty(nombre) ?: porDefecto}\""
-fun configuracionFirma(nombre: String): String? =
-    System.getenv(nombre) ?: keystoreProps.getProperty(nombre)
+fun configuracionFirma(nombre: String): String? = System.getenv(nombre) ?: firma.getProperty(nombre)
 
 android {
     namespace = "com.rescatapp"
     compileSdk = 37
 
     signingConfigs {
-        val rutaKeystore = configuracionFirma("KEYSTORE_PATH")
-        val passwordStore = configuracionFirma("KEYSTORE_PASSWORD")
-        val aliasClave = configuracionFirma("KEY_ALIAS")
-        val passwordClave = configuracionFirma("KEY_PASSWORD")
-        if (
-            !rutaKeystore.isNullOrBlank() &&
-            !passwordStore.isNullOrBlank() &&
-            !aliasClave.isNullOrBlank() &&
-            !passwordClave.isNullOrBlank()
-        ) {
+        configuracionFirma("KEYSTORE_PATH")?.let { ruta ->
             create("release") {
-                storeFile = rootProject.file(rutaKeystore)
-                storePassword = passwordStore
-                keyAlias = aliasClave
-                keyPassword = passwordClave
+                storeFile = rootProject.file(ruta)
+                storePassword = configuracionFirma("KEYSTORE_PASSWORD")
+                keyAlias = configuracionFirma("KEY_ALIAS")
+                keyPassword = configuracionFirma("KEY_PASSWORD")
             }
         }
     }
