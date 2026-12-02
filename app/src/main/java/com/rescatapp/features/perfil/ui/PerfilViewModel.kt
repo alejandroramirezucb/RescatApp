@@ -41,20 +41,8 @@ class PerfilViewModel @Inject constructor(
         repositorioAutenticacion.sesionActual,
         repositorioOfertas.propias,
         puntoElegido,
-        eliminandoCuenta,
-        mensaje
-    ) { valores ->
-        @Suppress("UNCHECKED_CAST")
-        val pedidos = valores[0] as List<Pedido>
-        val sesion = valores[1] as SesionUsuario?
-
-        @Suppress("UNCHECKED_CAST")
-        val propias = valores[2] as List<Oferta>
-
-        @Suppress("UNCHECKED_CAST")
-        val punto = valores[3] as Pair<Double, Double>?
-        val eliminando = valores[4] as Boolean
-        val aviso = valores[5] as String?
+        combine(eliminandoCuenta, mensaje, ::Pair)
+    ) { pedidos, sesion, propias, punto, (eliminando, aviso) ->
         crearEstado(pedidos, sesion, punto ?: propias.ubicacionGuardada()).copy(
             ubicacionPendiente = punto != null,
             eliminandoCuenta = eliminando,
@@ -78,7 +66,7 @@ class PerfilViewModel @Inject constructor(
         viewModelScope.launch {
             eliminandoCuenta.value = true
             try {
-                when (val resultado = repositorioAutenticacion.deleteAccount()) {
+                when (val resultado = repositorioAutenticacion.eliminarCuenta()) {
                     is ResultadoOperacion.Exito -> {
                         limpiarDatosLocales()
                         puntoElegido.value = null

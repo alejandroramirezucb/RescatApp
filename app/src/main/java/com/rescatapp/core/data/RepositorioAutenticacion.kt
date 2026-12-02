@@ -65,7 +65,7 @@ class RepositorioAutenticacion @Inject constructor(
         sesionDao.limpiarSesion()
     }
 
-    suspend fun deleteAccount(): ResultadoOperacion = try {
+    suspend fun eliminarCuenta(): ResultadoOperacion = try {
         api.eliminarMiCuenta(tokenObligatorio())
         cerrarSesion()
         ResultadoOperacion.Exito("Tu cuenta y tus datos fueron eliminados.")
@@ -74,8 +74,6 @@ class RepositorioAutenticacion @Inject constructor(
     } catch (error: Exception) {
         ResultadoOperacion.Error(mensajeDeError(error))
     }
-
-    suspend fun eliminarCuenta(): ResultadoOperacion = deleteAccount()
 
     suspend fun token(): String? {
         val sesion = sesionDao.obtenerSesion() ?: return null

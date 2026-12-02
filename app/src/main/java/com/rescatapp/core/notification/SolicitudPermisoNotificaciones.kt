@@ -29,7 +29,7 @@ private const val CLAVE_NOTIF_DECIDIDO = "notificaciones_aviso_decidido"
 fun SolicitudPermisoNotificaciones() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val contexto = LocalContext.current
-        var showPermissionRationale by remember { mutableStateOf(false) }
+        var mostrarExplicacion by remember { mutableStateOf(false) }
 
         val lanzadorPermiso = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission()
@@ -52,23 +52,23 @@ fun SolicitudPermisoNotificaciones() {
                 )
             val yaDecidido = avisoNotificacionesYaDecidido(contexto)
             if (!yaConcedido && (debeExplicar || !yaDecidido)) {
-                showPermissionRationale = true
+                mostrarExplicacion = true
             }
         }
 
-        if (showPermissionRationale) {
+        if (mostrarExplicacion) {
             DialogoConfirmacion(
                 titulo = "Activa los avisos de tus pedidos",
                 textoConfirmar = "Activar notificaciones",
                 textoDescartar = "Ahora no",
                 icono = Icons.Outlined.NotificationsActive,
                 onConfirmar = {
-                    showPermissionRationale = false
+                    mostrarExplicacion = false
                     guardarAvisoNotificacionesDecidido(contexto)
                     lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
                 onDescartar = {
-                    showPermissionRationale = false
+                    mostrarExplicacion = false
                     guardarAvisoNotificacionesDecidido(contexto)
                 }
             ) {

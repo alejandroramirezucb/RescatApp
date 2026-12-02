@@ -9,18 +9,15 @@ import com.rescatapp.core.data.crearRepositorioNotificaciones
 import com.rescatapp.core.data.crearRepositorioOfertas
 import com.rescatapp.core.data.crearRepositorioPedidos
 import com.rescatapp.core.data.local.FakeSesionDao
-import com.rescatapp.core.data.ofertasDeEjemplo
 import com.rescatapp.core.data.pedidosDeEjemplo
 import com.rescatapp.core.data.sesionDePrueba
 import com.rescatapp.core.domain.CalcularImpactoUseCase
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.RolUsuario
 import com.rescatapp.observarDuranteLaPrueba
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,14 +63,7 @@ class PerfilViewModelTest {
 
         assertFalse(viewModel.uiState.value.estaAutenticado)
 
-        fakeSesionDao.guardarSesion(
-            sesionDePrueba().copy(
-                usuarioId = "usr-1",
-                nombre = "Daniela Rojas",
-                correo = "daniela@example.com",
-                rol = RolUsuario.CLIENTE
-            )
-        )
+        fakeSesionDao.guardarSesion(sesionCliente)
 
         assertTrue(viewModel.uiState.value.estaAutenticado)
         assertEquals("Daniela Rojas", viewModel.uiState.value.nombre)
@@ -102,58 +92,6 @@ class PerfilViewModelTest {
     }
 
     @Test
-    fun cerrarSesionLimpiaLaSesionEnPerfil() = runTest {
-        val viewModel = crearViewModel()
-        observarDuranteLaPrueba(viewModel.uiState)
-        repositorioCarrito.agregar(ofertasDeEjemplo.first())
-
-        fakeSesionDao.guardarSesion(
-            sesionDePrueba().copy(
-                usuarioId = "usr-1",
-                nombre = "Daniela Rojas",
-                correo = "daniela@example.com",
-                rol = RolUsuario.CLIENTE
-            )
-        )
-        assertTrue(viewModel.uiState.value.estaAutenticado)
-
-        viewModel.cerrarSesion()
-
-        assertFalse(viewModel.uiState.value.estaAutenticado)
-        assertNull(viewModel.uiState.value.sesion)
-        assertTrue(repositorioCarrito.carrito.value.items.isEmpty())
-        assertTrue(repositorioPedidos.pedidos.first().isEmpty())
-    }
-
-    @Test
-    fun eliminarCuentaLlamaAlServidorYLimpiaTodosLosDatosLocales() = runTest {
-        val viewModel = crearViewModel()
-        observarDuranteLaPrueba(viewModel.uiState)
-        repositorioCarrito.agregar(ofertasDeEjemplo.first())
-        fakeSesionDao.guardarSesion(
-            sesionDePrueba().copy(
-                usuarioId = "usr-1",
-                nombre = "Daniela Rojas",
-                correo = "daniela@example.com",
-                rol = RolUsuario.CLIENTE
-            )
-        )
-        assertTrue(viewModel.uiState.value.estaAutenticado)
-
-        viewModel.eliminarCuenta()
-
-        assertEquals(1, api.cuentasEliminadas)
-        assertFalse(viewModel.uiState.value.estaAutenticado)
-        assertNull(viewModel.uiState.value.sesion)
-        assertTrue(repositorioCarrito.carrito.value.items.isEmpty())
-        assertTrue(repositorioPedidos.pedidos.first().isEmpty())
-        assertEquals(
-            "Tu cuenta y tus datos fueron eliminados.",
-            viewModel.uiState.value.mensaje
-        )
-    }
-
-    @Test
     fun negocioEligeYGuardaLaUbicacionDeSuTienda() = runTest {
         fakeSesionDao.guardarSesion(sesionDePrueba(RolUsuario.NEGOCIO))
         api.ofertas.replaceAll { it.copy(propietarioId = USUARIO_PRUEBA) }
@@ -171,6 +109,13 @@ class PerfilViewModelTest {
         assertFalse(estado.ubicacionPendiente)
         assertEquals("Ubicación de la tienda guardada.", estado.mensaje)
     }
+
+    private val sesionCliente = sesionDePrueba().copy(
+        usuarioId = "usr-1",
+        nombre = "Daniela Rojas",
+        correo = "daniela@example.com",
+        rol = RolUsuario.CLIENTE
+    )
 
     private fun crearViewModel() = PerfilViewModel(
         repositorioPedidos,

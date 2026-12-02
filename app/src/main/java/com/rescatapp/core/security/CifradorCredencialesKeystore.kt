@@ -11,10 +11,6 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Cifra y descifra credenciales sensibles en reposo usando una clave AES-GCM
- * almacenada en AndroidKeyStore.
- */
 @Singleton
 class CifradorCredencialesKeystore @Inject constructor() {
 

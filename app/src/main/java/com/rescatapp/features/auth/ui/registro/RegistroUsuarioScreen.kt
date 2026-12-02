@@ -13,7 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rescatapp.core.designsystem.components.CampoConError
 import com.rescatapp.core.designsystem.components.SelectorPestanas
 import com.rescatapp.core.model.RolUsuario
-import com.rescatapp.core.util.EnlacesLegales
+import com.rescatapp.core.util.URL_POLITICA_PRIVACIDAD
 import com.rescatapp.features.auth.ui.BotonEnviarAuth
 import com.rescatapp.features.auth.ui.EnlaceAuth
 import com.rescatapp.features.auth.ui.EtiquetaSeccionAuth
@@ -116,7 +116,7 @@ fun RegistroUsuarioScreen(
             onClick = viewModel::registrarUsuario
         )
         TextButton(
-            onClick = { runCatching { uriHandler.openUri(EnlacesLegales.privacyPolicy()) } }
+            onClick = { runCatching { uriHandler.openUri(URL_POLITICA_PRIVACIDAD) } }
         ) {
             Text(
                 text = "Al registrarte aceptas nuestra Política de privacidad",

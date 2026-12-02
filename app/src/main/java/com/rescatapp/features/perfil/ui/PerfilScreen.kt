@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rescatapp.core.designsystem.components.AvisoTemporal
 import com.rescatapp.core.designsystem.components.DialogoConfirmacion
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
-import com.rescatapp.core.util.EnlacesLegales
+import com.rescatapp.core.util.URL_POLITICA_PRIVACIDAD
 
 @Composable
 fun PerfilScreen(
@@ -114,7 +114,7 @@ internal fun PerfilContenido(
             PreferenciasPerfil(onVerNotificaciones = onVerNotificaciones)
             PrivacidadPerfil(
                 onAbrirPoliticaPrivacidad = {
-                    runCatching { uriHandler.openUri(EnlacesLegales.privacyPolicy()) }
+                    runCatching { uriHandler.openUri(URL_POLITICA_PRIVACIDAD) }
                 }
             )
             SeccionSostenibilidadODS()
