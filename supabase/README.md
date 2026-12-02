@@ -37,7 +37,9 @@ RLS de PostgreSQL deciden qué puede leer o modificar cada usuario.
 | RPC | Qué hace |
 | --- | --- |
 | `reservar_oferta` | Revisa el stock, lo descuenta, crea el pedido y avisa al cliente y al negocio |
-| `cancelar_pedido` | Cancela un pedido reservado, anula el pago simulado, devuelve el stock una sola vez y avisa a ambas partes |
+| `reservar_carrito` | Reserva todo el carrito de un negocio en un pedido y guarda cada producto en `pedido_items` |
+| `eliminar_mi_cuenta` | Borra la cuenta y sus datos si no tiene pedidos en preparación o listos |
+| `cancelar_pedido` | Cancela un pedido reservado, anula el pago simulado, devuelve el stock de cada producto una sola vez y avisa a ambas partes |
 | `avanzar_pedido` | Pasa el pedido a preparando, listo o recogido y avisa al cliente; para entregar exige el código de rescate |
 | `cambiar_estado_oferta` | Pausa o reactiva una oferta del propietario |
 | `eliminar_oferta` | Oculta la oferta y conserva los pedidos anteriores |
@@ -65,7 +67,8 @@ menos de un minuto para vencer. Cerrar sesión borra esa tabla.
 
 ## Scripts SQL
 
-Se ejecutan una sola vez, en orden, en el SQL Editor de un proyecto nuevo.
+Se ejecutan una sola vez, en orden, en el SQL Editor de un proyecto nuevo. Los de
+`sql/pruebas` solo revisan la configuración y revierten lo que crean.
 
 | Archivo | Contenido |
 | --- | --- |
@@ -73,15 +76,17 @@ Se ejecutan una sola vez, en orden, en el SQL Editor de un proyecto nuevo.
 | `sql/002_operaciones_pedidos.sql` | RPC de pedidos: reservar, cancelar y avanzar |
 | `sql/003_permisos_imagenes_y_realtime.sql` | Perfil al registrarse, políticas RLS, permisos, bucket de fotografías y Realtime |
 | `sql/004_operaciones_ofertas.sql` | RPC de ofertas: pausar, reactivar y eliminar |
-| `sql/005_verificar_configuracion.sql` | Consultas para revisar la configuración |
-| `sql/006_pruebas_transaccionales.sql` | Pruebas de las reglas del servidor; revierte los datos creados |
+| `sql/pruebas/005_verificar_configuracion.sql` | Consultas para revisar la configuración |
+| `sql/pruebas/006_pruebas_transaccionales.sql` | Pruebas de las reglas del servidor; revierte los datos creados |
 | `sql/007_contacto_cliente_pedidos.sql` | Incorpora el teléfono del comprador en los pedidos existentes y nuevos |
-| `sql/008_pruebas_contacto_cliente.sql` | Verifica contacto y permisos después de aplicar 007; revierte los datos de prueba |
+| `sql/pruebas/008_pruebas_contacto_cliente.sql` | Verifica contacto y permisos después de aplicar 007; revierte los datos de prueba |
 | `sql/009_cancelacion_pago_simulado.sql` | Registra la anulación del pago simulado en la misma transacción que la cancelación y el stock |
-| `sql/010_pruebas_cancelacion_pago.sql` | Verifica cancelación, pago, reintentos, estados y permisos; revierte los datos de prueba |
+| `sql/pruebas/010_pruebas_cancelacion_pago.sql` | Verifica cancelación, pago, reintentos, estados y permisos; revierte los datos de prueba |
 | `sql/011_ubicacion_negocios.sql` | Agrega latitud y longitud a `negocios` para el mapa de la tienda |
+| `sql/012_pedidos_consolidados_carrito.sql` | Tabla `pedido_items` y RPC `reservar_carrito`; `cancelar_pedido` devuelve el stock de cada producto |
+| `sql/013_eliminacion_cuenta_play_store.sql` | RPC `eliminar_mi_cuenta` para borrar la cuenta desde Perfil |
 
-Una instalación existente se actualiza ejecutando solo `007`, `009` y `011`, sin repetir
+Una instalación existente se actualiza ejecutando solo `007`, `009`, `011`, `012` y `013`, sin repetir
 `002`; después se pueden correr sus pruebas, `008` y `010`.
 
 - `007` guarda el nombre y el teléfono del comprador en el pedido al reservar. Solo
@@ -94,7 +99,7 @@ Una instalación existente se actualiza ejecutando solo `007`, `009` y `011`, si
 - `011` agrega `latitud` y `longitud` a `negocios`. Solo el dueño puede cambiarlas
   (política `negocios_edicion`); cualquiera puede leerlas junto con las ofertas.
 
-En el teléfono, Room pasa de la versión 5 a la 8 con migraciones que conservan
+En el teléfono, Room pasa de la versión 5 a la 9 con migraciones que conservan
 pedidos y sesión.
 
 Las fotografías aceptan JPG, PNG o WebP de hasta 5 MB y se guardan como
