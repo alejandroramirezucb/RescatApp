@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RescatApp — Información Legal</title>
   <style>
-    :root { --naranja: #c24d00; --texto: #1f2328; --suave: #59636e; --fondo: #f6f8fa; }
+    :root { color-scheme: light dark; --naranja: #c24d00; --texto: #1f2328; --suave: #59636e; --fondo: #f6f8fa; --tarjeta: #ffffff; --borde: #d0d7de; --aviso: #fff4ed; }
+    @media (prefers-color-scheme: dark) { :root { --naranja: #ff9a55; --texto: #e6edf3; --suave: #9da7b3; --fondo: #0d1117; --tarjeta: #161b22; --borde: #30363d; --aviso: #2a1a10; } }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--fondo); color: var(--texto); line-height: 1.6; }
-    main { max-width: 720px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    main { max-width: 720px; margin: 40px auto; background: var(--tarjeta); padding: 32px; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
     h1 { color: var(--naranja); margin-top: 0; }
     .cards { display: grid; gap: 16px; margin-top: 24px; }
-    a.card { display: block; padding: 20px; border: 1px solid #d0d7de; border-radius: 12px; text-decoration: none; color: inherit; }
+    a.card { display: block; padding: 20px; border: 1px solid var(--borde); border-radius: 12px; text-decoration: none; color: inherit; }
     a.card:hover { border-color: var(--naranja); }
     a.card strong { color: var(--naranja); display: block; margin-bottom: 4px; font-size: 1.05rem; }
     footer { margin-top: 32px; font-size: 0.9rem; color: var(--suave); }
