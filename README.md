@@ -24,8 +24,8 @@ ODS 12, producción y consumo responsables.
 | Usuario | Puede |
 | --- | --- |
 | Todos | Registrarse, iniciar sesión, ver notificaciones y su perfil |
-| Cliente | Buscar ofertas y negocios, ver el detalle y la ubicación de la tienda en el mapa, juntar varias ofertas y cantidades en el carrito, reservarlas en una sola compra, pagar con QR simulado o en efectivo, cancelar antes de que la tienda acepte y seguir sus pedidos |
-| Negocio | Marcar su tienda en el mapa, crear ofertas con foto, editarlas, pausarlas, eliminarlas, ver el nombre y teléfono del comprador, preparar pedidos y confirmar la entrega con el código del cliente |
+| Cliente | Buscar ofertas y negocios, ver el detalle y la ubicación de la tienda en el mapa, juntar ofertas de un mismo negocio en el carrito, reservarlas en un solo pedido, ver sus especificaciones, pagar con QR simulado o en efectivo, cancelar antes de que la tienda acepte y seguir sus pedidos |
+| Negocio | Marcar su tienda en el mapa, crear ofertas con foto, editarlas, pausarlas, eliminarlas, ver el nombre y teléfono del comprador, ver qué productos trae cada pedido, prepararlo y confirmar la entrega con el código del cliente |
 
 Lo que publica un negocio aparece en el teléfono de cualquier cliente porque los
 datos se guardan en Supabase.
@@ -82,7 +82,7 @@ Pantalla Compose ──acción──► ViewModel ──► Repositorio ──�
 
 | Requisito | Dónde se cumple |
 | --- | --- |
-| Room | Entidades `OfertaEntity`, `PedidoEntity`, `NotificacionEntity` y `SesionEntity`; sus DAO; base `RescatAppDatabase` versión 8 con migraciones que conservan los pedidos |
+| Room | Entidades `OfertaEntity`, `PedidoEntity`, `NotificacionEntity` y `SesionEntity`; sus DAO; base `RescatAppDatabase` versión 9 con migraciones que conservan los pedidos |
 | Persistencia | Room guarda ofertas, pedidos y sesión; al reabrir la app se muestran sin esperar al servidor |
 | CRUD | Crear oferta en `RegistroScreen`; leer en Explorar; editar, pausar y eliminar en Mis ofertas |
 | Flow y StateFlow | Los DAO devuelven `Flow`; los ViewModels exponen `StateFlow` con `MutableStateFlow` o `stateIn` |
@@ -92,6 +92,7 @@ Pantalla Compose ──acción──► ViewModel ──► Repositorio ──�
 | Navegación | `NavHost` en `RescatAppNavHost`; rutas en `Rutas`; `navigate()` y `popBackStack()` |
 | Validaciones | Campos obligatorios, números válidos, fecha de retiro desde hoy y horas con `DatePickerDialog` y `TimePickerDialog`, hora fin mayor a hora inicio, precio de rescate menor al normal, correo y contraseña |
 | Diseño adaptable | Columnas según el ancho; contenido centrado hasta 600 dp en tablets |
+| Seguridad | Claves de Supabase y firma fuera de Git; tokens cifrados con AES-GCM en Android Keystore; permisos por usuario con RLS en el servidor |
 
 Filtro de Explorar:
 
@@ -110,10 +111,10 @@ ORDER BY id DESC
 | Inicio | Cliente: ofertas destacadas. Negocio: pedidos recientes y ventas de la semana |
 | Explorar | Buscar y filtrar ofertas y negocios; ver las ofertas de un negocio |
 | Detalle | Ver una oferta, dónde retirarla en el mapa con "Cómo llegar" y agregarla al carrito |
-| Carrito | Cambiar cantidades, quitar productos, ver total y ahorro, pagar y reservar todo |
+| Carrito | Cambiar cantidades, quitar productos, ver total y ahorro, pagar y reservar todo en un pedido |
 | Registro | Publicar una oferta nueva (negocio) |
 | Mis ofertas | Editar, pausar o eliminar ofertas (negocio) |
-| Pedidos | Seguir, cancelar o avanzar pedidos |
+| Pedidos | Seguir, cancelar o avanzar pedidos y abrir su detalle con cada producto |
 | Notificaciones | Avisos de reservas y cambios de estado |
 | Perfil | Datos de la cuenta, impacto, ubicación de la tienda (negocio) y cierre de sesión |
 | Acceso requerido | Elegir entre iniciar sesión o registrarse al abrir una pantalla que necesita cuenta |
@@ -154,7 +155,7 @@ GitHub Actions ([android.yml](.github/workflows/android.yml)) ejecuta los tres
 
 Las pruebas unitarias están en `app/src/test` y cubren registro y validación de
 ofertas, edición y eliminación, DAO de Room, filtros de Explorar, repositorios con
-un `SupabaseApi` falso, login, registro de usuarios, carrito, ubicación de la tienda, reservas, pago simulado y su
+un `SupabaseApi` falso, login, registro de usuarios, carrito, ubicación de la tienda, pedidos con varios productos, eliminación de cuenta, reservas, pago simulado y su
 anulación al cancelar, datos del comprador, migraciones de Room, avance de pedidos
 y rutas de navegación.
 
@@ -164,7 +165,7 @@ y rutas de navegación.
 - La app se actualiza cada 10 segundos solo cuando está abierta; no hay notificaciones push con la app cerrada.
 - Crear, editar o reservar necesita internet.
 - El carrito vive en memoria: si se cierra la app se vacía.
-- Cada unidad del carrito genera su propio pedido, porque `reservar_oferta` reserva una unidad por llamada.
+- El carrito solo acepta ofertas de un negocio a la vez.
 - No hay recuperación de contraseña desde la app.
 
 ## Mejoras futuras
@@ -173,6 +174,15 @@ y rutas de navegación.
 - Actualización en tiempo real con Supabase Realtime.
 - Pagos reales con una pasarela bancaria.
 - Mapa con todos los negocios cercanos al cliente.
+
+## Documentación
+
+| Carpeta | Contenido |
+| --- | --- |
+| [docs/figma](docs/figma) | Diseños de las pantallas hechos en Figma antes de programar |
+| [docs/play-store/ficha](docs/play-store/ficha) | Título, descripciones y contacto de la ficha de Google Play |
+| [docs/play-store/web](docs/play-store/web) | Política de privacidad y eliminación de cuenta publicadas en GitHub Pages |
+| [supabase](supabase/README.md) | Servidor: endpoints, RPC, sincronización y scripts SQL |
 
 ## Equipo
 
