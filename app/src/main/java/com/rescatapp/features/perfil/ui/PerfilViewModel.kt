@@ -10,6 +10,7 @@ import com.rescatapp.core.data.RepositorioPedidos
 import com.rescatapp.core.domain.CalcularImpactoUseCase
 import com.rescatapp.core.model.Oferta
 import com.rescatapp.core.model.Pedido
+import com.rescatapp.core.model.ResultadoOperacion
 import com.rescatapp.core.model.RolUsuario
 import com.rescatapp.core.util.suscripcionPantalla
 import com.rescatapp.features.auth.domain.model.SesionUsuario
@@ -32,6 +33,7 @@ class PerfilViewModel @Inject constructor(
     private val repositorioNotificaciones: RepositorioNotificaciones
 ) : ViewModel() {
     private val puntoElegido = MutableStateFlow<Pair<Double, Double>?>(null)
+    private val eliminandoCuenta = MutableStateFlow(false)
     private val mensaje = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<PerfilUiState> = combine(
@@ -39,10 +41,25 @@ class PerfilViewModel @Inject constructor(
         repositorioAutenticacion.sesionActual,
         repositorioOfertas.propias,
         puntoElegido,
+        eliminandoCuenta,
         mensaje
-    ) { pedidos, sesion, propias, punto, mensaje ->
-        crearEstado(pedidos, sesion, punto ?: propias.ubicacionGuardada())
-            .copy(ubicacionPendiente = punto != null, mensaje = mensaje)
+    ) { valores ->
+        @Suppress("UNCHECKED_CAST")
+        val pedidos = valores[0] as List<Pedido>
+        val sesion = valores[1] as SesionUsuario?
+
+        @Suppress("UNCHECKED_CAST")
+        val propias = valores[2] as List<Oferta>
+
+        @Suppress("UNCHECKED_CAST")
+        val punto = valores[3] as Pair<Double, Double>?
+        val eliminando = valores[4] as Boolean
+        val aviso = valores[5] as String?
+        crearEstado(pedidos, sesion, punto ?: propias.ubicacionGuardada()).copy(
+            ubicacionPendiente = punto != null,
+            eliminandoCuenta = eliminando,
+            mensaje = aviso
+        )
     }.stateIn(
         scope = viewModelScope,
         started = suscripcionPantalla,
@@ -52,10 +69,34 @@ class PerfilViewModel @Inject constructor(
     fun cerrarSesion() {
         viewModelScope.launch {
             repositorioAutenticacion.cerrarSesion()
-            repositorioCarrito.limpiar()
-            repositorioPedidos.limpiarLocal()
-            repositorioNotificaciones.limpiarLocal()
+            limpiarDatosLocales()
         }
+    }
+
+    fun eliminarCuenta() {
+        if (eliminandoCuenta.value) return
+        viewModelScope.launch {
+            eliminandoCuenta.value = true
+            try {
+                when (val resultado = repositorioAutenticacion.deleteAccount()) {
+                    is ResultadoOperacion.Exito -> {
+                        limpiarDatosLocales()
+                        puntoElegido.value = null
+                        mensaje.value = "Tu cuenta y tus datos fueron eliminados."
+                    }
+
+                    is ResultadoOperacion.Error -> mensaje.value = resultado.mensaje
+                }
+            } finally {
+                eliminandoCuenta.value = false
+            }
+        }
+    }
+
+    private suspend fun limpiarDatosLocales() {
+        repositorioCarrito.limpiar()
+        repositorioPedidos.limpiarLocal()
+        repositorioNotificaciones.limpiarLocal()
     }
 
     fun elegirUbicacion(latitud: Double, longitud: Double) {

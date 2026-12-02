@@ -30,7 +30,7 @@ import com.rescatapp.features.pago.model.MetodoPago
 @Composable
 internal fun PagoProcesando() {
     CircularProgressIndicator()
-    Text("Procesando pago con la red bancaria...", style = MaterialTheme.typography.titleMedium)
+    Text("Confirmando tu pago y reserva...", style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable

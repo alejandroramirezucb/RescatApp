@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,8 +40,33 @@ internal fun InformacionCuenta(estado: PerfilUiState) {
 
 @Composable
 internal fun PreferenciasPerfil(onVerNotificaciones: () -> Unit = {}) {
+    TarjetaEnlacePerfil(
+        icono = Icons.Outlined.Notifications,
+        titulo = "Notificaciones",
+        descripcion = "Consulta los avisos de pedidos y ofertas.",
+        onClick = onVerNotificaciones
+    )
+}
+
+@Composable
+internal fun PrivacidadPerfil(onAbrirPoliticaPrivacidad: () -> Unit = {}) {
+    TarjetaEnlacePerfil(
+        icono = Icons.Outlined.PrivacyTip,
+        titulo = "Política de privacidad",
+        descripcion = "Consulta cómo protegemos tus datos y gestiona tu privacidad.",
+        onClick = onAbrirPoliticaPrivacidad
+    )
+}
+
+@Composable
+private fun TarjetaEnlacePerfil(
+    icono: ImageVector,
+    titulo: String,
+    descripcion: String,
+    onClick: () -> Unit
+) {
     Surface(
-        onClick = onVerNotificaciones,
+        onClick = onClick,
         color = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         border = bordeTarjeta(),
@@ -52,7 +78,7 @@ internal fun PreferenciasPerfil(onVerNotificaciones: () -> Unit = {}) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Notifications,
+                imageVector = icono,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
@@ -61,9 +87,9 @@ internal fun PreferenciasPerfil(onVerNotificaciones: () -> Unit = {}) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(text = "Notificaciones", style = MaterialTheme.typography.titleSmall)
+                Text(text = titulo, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Consulta los avisos de pedidos y ofertas.",
+                    text = descripcion,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

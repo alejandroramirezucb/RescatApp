@@ -23,3 +23,6 @@ AGENTS.md
 Thumbs.db
 
 /supabase.local.properties
+/keystore.properties
+*.jks
+*.keystore

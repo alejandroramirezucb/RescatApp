@@ -30,6 +30,7 @@ class SupabaseApiFalsa(
     var fallo: Exception? = null
     var falloSincronizarPedidos: Exception? = null
     var cancelacionesSolicitadas = 0
+    var cuentasEliminadas = 0
     var esperaCancelacion: CompletableDeferred<Unit>? = null
     var esperaCreacion: CompletableDeferred<Unit>? = null
 
@@ -39,6 +40,10 @@ class SupabaseApiFalsa(
 
     override suspend fun registrarUsuario(datos: Map<String, Any>) = responder {
         if (confirmarCorreo) TokenDto(null, null, null, null) else tokenDePrueba()
+    }
+
+    override suspend fun eliminarMiCuenta(token: String) {
+        responder { cuentasEliminadas++ }
     }
 
     override suspend fun obtenerPerfil(token: String, id: String) = responder { listOf(perfil) }

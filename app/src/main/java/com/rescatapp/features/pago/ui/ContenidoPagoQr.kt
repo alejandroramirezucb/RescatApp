@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.components.BotonPrincipal
-import com.rescatapp.core.designsystem.components.BotonSecundario
 import com.rescatapp.core.designsystem.theme.Rojo
 import com.rescatapp.core.designsystem.theme.Verde
 import com.rescatapp.core.util.formatearDinero
@@ -69,20 +68,16 @@ internal fun ContenidoPagoQr(
             )
         }
         Text(
-            text = "Escanea el código desde tu app bancaria o usa los botones de simulación:",
+            text = "Escanea el código QR o confirma tu pago para registrar tu reserva y obtener " +
+                "tu código de retiro.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         BotonPrincipal(
-            texto = "Simular pago exitoso",
+            texto = "Confirmar pago y reservar",
             onClick = { onSimularPago(true) },
             habilitado = segundosRestantes > 0
-        )
-        BotonSecundario(
-            texto = "Simular pago rechazado",
-            onClick = { onSimularPago(false) },
-            colorTexto = Rojo
         )
         TextButton(onClick = onCancelar) {
             Text("Cancelar pago")

@@ -126,6 +126,34 @@ class PerfilViewModelTest {
     }
 
     @Test
+    fun eliminarCuentaLlamaAlServidorYLimpiaTodosLosDatosLocales() = runTest {
+        val viewModel = crearViewModel()
+        observarDuranteLaPrueba(viewModel.uiState)
+        repositorioCarrito.agregar(ofertasDeEjemplo.first())
+        fakeSesionDao.guardarSesion(
+            sesionDePrueba().copy(
+                usuarioId = "usr-1",
+                nombre = "Daniela Rojas",
+                correo = "daniela@example.com",
+                rol = RolUsuario.CLIENTE
+            )
+        )
+        assertTrue(viewModel.uiState.value.estaAutenticado)
+
+        viewModel.eliminarCuenta()
+
+        assertEquals(1, api.cuentasEliminadas)
+        assertFalse(viewModel.uiState.value.estaAutenticado)
+        assertNull(viewModel.uiState.value.sesion)
+        assertTrue(repositorioCarrito.carrito.value.items.isEmpty())
+        assertTrue(repositorioPedidos.pedidos.first().isEmpty())
+        assertEquals(
+            "Tu cuenta y tus datos fueron eliminados.",
+            viewModel.uiState.value.mensaje
+        )
+    }
+
+    @Test
     fun negocioEligeYGuardaLaUbicacionDeSuTienda() = runTest {
         fakeSesionDao.guardarSesion(sesionDePrueba(RolUsuario.NEGOCIO))
         api.ofertas.replaceAll { it.copy(propietarioId = USUARIO_PRUEBA) }

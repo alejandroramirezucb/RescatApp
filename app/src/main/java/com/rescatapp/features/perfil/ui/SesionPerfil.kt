@@ -2,6 +2,7 @@ package com.rescatapp.features.perfil.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.rescatapp.core.designsystem.components.BotonPrincipal
 import com.rescatapp.core.designsystem.components.BotonSecundario
@@ -11,7 +12,8 @@ internal fun SesionPerfil(
     estado: PerfilUiState,
     onIrALogin: () -> Unit,
     onIrARegistro: () -> Unit,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onSolicitarEliminarCuenta: () -> Unit = {}
 ) {
     TarjetaPerfil(titulo = if (estado.estaAutenticado) "Tu sesión" else "Accede a tu cuenta") {
         Text(
@@ -30,6 +32,19 @@ internal fun SesionPerfil(
                 onClick = onCerrarSesion,
                 colorTexto = MaterialTheme.colorScheme.error
             )
+            TextButton(
+                onClick = onSolicitarEliminarCuenta,
+                enabled = !estado.eliminandoCuenta
+            ) {
+                Text(
+                    text = if (estado.eliminandoCuenta) {
+                        "Eliminando cuenta..."
+                    } else {
+                        "Eliminar cuenta y datos"
+                    },
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         } else {
             BotonPrincipal(texto = "Iniciar sesión", onClick = onIrALogin)
             BotonSecundario(texto = "Registrarse", onClick = onIrARegistro)

@@ -30,12 +30,38 @@ val supabase = Properties().apply {
     val archivo = rootProject.file("supabase.local.properties")
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
+val keystoreProps = Properties().apply {
+    val archivo = rootProject.file("keystore.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
 fun configuracionSupabase(nombre: String, porDefecto: String): String =
     "\"${System.getenv(nombre) ?: supabase.getProperty(nombre) ?: porDefecto}\""
+fun configuracionFirma(nombre: String): String? =
+    System.getenv(nombre) ?: keystoreProps.getProperty(nombre)
 
 android {
     namespace = "com.rescatapp"
     compileSdk = 37
+
+    signingConfigs {
+        val rutaKeystore = configuracionFirma("KEYSTORE_PATH")
+        val passwordStore = configuracionFirma("KEYSTORE_PASSWORD")
+        val aliasClave = configuracionFirma("KEY_ALIAS")
+        val passwordClave = configuracionFirma("KEY_PASSWORD")
+        if (
+            !rutaKeystore.isNullOrBlank() &&
+            !passwordStore.isNullOrBlank() &&
+            !aliasClave.isNullOrBlank() &&
+            !passwordClave.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = rootProject.file(rutaKeystore)
+                storePassword = passwordStore
+                keyAlias = aliasClave
+                keyPassword = passwordClave
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.rescatapp"
@@ -53,6 +79,18 @@ android {
             "SUPABASE_PUBLISHABLE_KEY",
             configuracionSupabase("SUPABASE_PUBLISHABLE_KEY", "")
         )
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
     }
 
     buildFeatures {

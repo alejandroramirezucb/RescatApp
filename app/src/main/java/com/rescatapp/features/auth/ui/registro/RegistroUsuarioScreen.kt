@@ -1,15 +1,19 @@
 package com.rescatapp.features.auth.ui.registro
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rescatapp.core.designsystem.components.CampoConError
 import com.rescatapp.core.designsystem.components.SelectorPestanas
 import com.rescatapp.core.model.RolUsuario
+import com.rescatapp.core.util.EnlacesLegales
 import com.rescatapp.features.auth.ui.BotonEnviarAuth
 import com.rescatapp.features.auth.ui.EnlaceAuth
 import com.rescatapp.features.auth.ui.EtiquetaSeccionAuth
@@ -23,6 +27,7 @@ fun RegistroUsuarioScreen(
     onVolver: () -> Unit,
     viewModel: RegistroUsuarioViewModel = hiltViewModel()
 ) {
+    val uriHandler = LocalUriHandler.current
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val datos = estado.datos
     val errores = estado.errores
@@ -110,6 +115,14 @@ fun RegistroUsuarioScreen(
             habilitado = estado.botonHabilitado,
             onClick = viewModel::registrarUsuario
         )
+        TextButton(
+            onClick = { runCatching { uriHandler.openUri(EnlacesLegales.privacyPolicy()) } }
+        ) {
+            Text(
+                text = "Al registrarte aceptas nuestra Política de privacidad",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         EnlaceAuth("¿Ya tienes una cuenta?", "Inicia sesión", onIrALogin)
     }
 }

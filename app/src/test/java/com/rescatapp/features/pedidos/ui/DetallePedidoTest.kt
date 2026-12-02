@@ -125,7 +125,7 @@ class DetallePedidoTest {
         compose.onNodeWithText("4 pedazos de pizza").assertIsDisplayed()
         compose.onNodeWithText("Lasaña").assertIsDisplayed()
         compose.onNodeWithText("Bs.31").assertIsDisplayed()
-        compose.onNodeWithText("Pago simulado aprobado").assertIsDisplayed()
+        compose.onNodeWithText("Pago confirmado").assertIsDisplayed()
         compose.onNodeWithText("Total pagado").assertIsDisplayed()
         compose.onNodeWithText("Bs.49").assertIsDisplayed()
         compose.onNodeWithText("Cliente comprador").assertDoesNotExist()

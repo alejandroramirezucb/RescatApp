@@ -21,7 +21,7 @@ class TarjetaPedidoHistorialTest {
     val compose = createComposeRule()
 
     @Test
-    fun historialMuestraLaAnulacionDelPagoSimulado() {
+    fun historialMuestraLaAnulacionDelPago() {
         compose.setContent {
             RescatAppTheme {
                 TarjetaPedidoHistorial(
@@ -32,7 +32,7 @@ class TarjetaPedidoHistorialTest {
                 )
             }
         }
-        compose.onNodeWithText("Pago simulado anulado").assertIsDisplayed()
+        compose.onNodeWithText("Pago anulado").assertIsDisplayed()
     }
 
     @Test

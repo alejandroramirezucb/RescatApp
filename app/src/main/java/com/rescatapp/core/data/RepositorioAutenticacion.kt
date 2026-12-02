@@ -7,10 +7,12 @@ import com.rescatapp.core.data.remote.TokenDto
 import com.rescatapp.core.data.remote.mensajeDeError
 import com.rescatapp.core.model.ResultadoOperacion
 import com.rescatapp.core.model.RolUsuario
+import com.rescatapp.core.security.CifradorCredencialesKeystore
 import com.rescatapp.features.auth.domain.model.DatosRegistro
 import com.rescatapp.features.auth.domain.model.SesionUsuario
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import retrofit2.HttpException
@@ -18,7 +20,8 @@ import retrofit2.HttpException
 @Singleton
 class RepositorioAutenticacion @Inject constructor(
     private val api: SupabaseApi,
-    private val sesionDao: SesionDao
+    private val sesionDao: SesionDao,
+    private val cifrador: CifradorCredencialesKeystore = CifradorCredencialesKeystore()
 ) {
     val sesionActual: Flow<SesionUsuario?> = sesionDao.observarSesion().map { it?.toDomain() }
 
@@ -62,19 +65,41 @@ class RepositorioAutenticacion @Inject constructor(
         sesionDao.limpiarSesion()
     }
 
+    suspend fun deleteAccount(): ResultadoOperacion = try {
+        api.eliminarMiCuenta(tokenObligatorio())
+        cerrarSesion()
+        ResultadoOperacion.Exito("Tu cuenta y tus datos fueron eliminados.")
+    } catch (cancelacion: CancellationException) {
+        throw cancelacion
+    } catch (error: Exception) {
+        ResultadoOperacion.Error(mensajeDeError(error))
+    }
+
+    suspend fun eliminarCuenta(): ResultadoOperacion = deleteAccount()
+
     suspend fun token(): String? {
         val sesion = sesionDao.obtenerSesion() ?: return null
-        if (sesion.expira > ahora() + MARGEN_SEGUNDOS) return "Bearer ${sesion.token}"
+        val accesoActual = cifrador.descifrar(sesion.token)
+        if (accesoActual.isNotBlank() && sesion.expira > ahora() + MARGEN_SEGUNDOS) {
+            return "Bearer $accesoActual"
+        }
+        val refreshActual = cifrador.descifrar(sesion.refreshToken)
+        if (refreshActual.isBlank()) {
+            cerrarSesion()
+            return null
+        }
         return try {
-            val nuevo = api.renovarToken(mapOf("refresh_token" to sesion.refreshToken))
+            val nuevo = api.renovarToken(mapOf("refresh_token" to refreshActual))
+            val nuevoAcceso = nuevo.accessToken.orEmpty()
+            val nuevoRefresh = nuevo.refreshToken.orEmpty()
             sesionDao.guardarSesion(
                 sesion.copy(
-                    token = nuevo.accessToken.orEmpty(),
-                    refreshToken = nuevo.refreshToken.orEmpty(),
+                    token = cifrador.cifrar(nuevoAcceso),
+                    refreshToken = cifrador.cifrar(nuevoRefresh),
                     expira = ahora() + (nuevo.expiraEn ?: 0)
                 )
             )
-            "Bearer ${nuevo.accessToken}"
+            "Bearer $nuevoAcceso"
         } catch (_: HttpException) {
             cerrarSesion()
             null
@@ -100,8 +125,8 @@ class RepositorioAutenticacion @Inject constructor(
             rol = rol,
             nombreNegocio = negocio,
             direccion = perfil.direccion,
-            token = token.accessToken.orEmpty(),
-            refreshToken = token.refreshToken.orEmpty(),
+            token = cifrador.cifrar(token.accessToken.orEmpty()),
+            refreshToken = cifrador.cifrar(token.refreshToken.orEmpty()),
             expira = ahora() + (token.expiraEn ?: 0)
         )
         sesionDao.guardarSesion(sesion)

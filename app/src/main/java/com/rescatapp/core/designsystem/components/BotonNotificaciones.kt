@@ -20,7 +20,7 @@ fun BotonNotificaciones(conteoNoLeidas: Int, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
     ) {
         BadgedBox(badge = { InsigniaConteo(conteoNoLeidas) }) {

@@ -1,0 +1,14 @@
+RescatApp conecta comercios de alimentos con personas que buscan aprovechar excedentes diarios en buen estado a un precio reducido, ayudando a reducir el desperdicio de comida.
+
+Funciones para clientes:
+- Explora ofertas activas por categoría o nombre de comercio.
+- Revisa el precio original, precio de rescate, peso estimado y horario de recogida.
+- Agrega packs de un comercio a tu carrito, confirma tu reserva y sigue cada etapa hasta el retiro con tu código de rescate.
+- Consulta el impacto acumulado de comida rescatada y ahorro.
+
+Funciones para comercios:
+- Publica y edita ofertas con disponibilidad, horario de recogida, foto y ubicación en el mapa.
+- Administra pedidos recibidos avanzando sus estados hasta la entrega al comprador.
+- Visualiza métricas de ventas, packs rescatados e impacto ambiental.
+
+Soporte y contacto: terrazasllanosfernando@gmail.com

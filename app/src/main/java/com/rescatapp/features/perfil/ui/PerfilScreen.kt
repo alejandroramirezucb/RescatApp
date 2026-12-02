@@ -10,17 +10,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rescatapp.core.designsystem.components.AvisoTemporal
+import com.rescatapp.core.designsystem.components.DialogoConfirmacion
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
+import com.rescatapp.core.util.EnlacesLegales
 
 @Composable
 fun PerfilScreen(
@@ -36,6 +45,7 @@ fun PerfilScreen(
         onIrALogin = onIrALogin,
         onIrARegistro = onIrARegistro,
         onCerrarSesion = viewModel::cerrarSesion,
+        onEliminarCuenta = viewModel::eliminarCuenta,
         onElegirUbicacion = viewModel::elegirUbicacion,
         onGuardarUbicacion = viewModel::guardarUbicacion,
         onMensajeMostrado = viewModel::limpiarMensaje
@@ -49,10 +59,33 @@ internal fun PerfilContenido(
     onIrALogin: () -> Unit,
     onIrARegistro: () -> Unit,
     onCerrarSesion: () -> Unit,
+    onEliminarCuenta: () -> Unit = {},
     onElegirUbicacion: (Double, Double) -> Unit = { _, _ -> },
     onGuardarUbicacion: () -> Unit = {},
     onMensajeMostrado: () -> Unit = {}
 ) {
+    val uriHandler = LocalUriHandler.current
+    var confirmarEliminacion by remember { mutableStateOf(false) }
+
+    if (confirmarEliminacion) {
+        DialogoConfirmacion(
+            titulo = "Eliminar cuenta y datos",
+            textoConfirmar = "Sí, eliminar mi cuenta",
+            onConfirmar = {
+                confirmarEliminacion = false
+                onEliminarCuenta()
+            },
+            onDescartar = { confirmarEliminacion = false },
+            colorConfirmar = MaterialTheme.colorScheme.error,
+            icono = Icons.Outlined.DeleteForever
+        ) {
+            Text(
+                "Esta acción eliminará permanentemente tu perfil, historial y datos " +
+                    "asociados en RescatApp y no se puede deshacer."
+            )
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter
@@ -75,9 +108,15 @@ internal fun PerfilContenido(
                 estado = estado,
                 onIrALogin = onIrALogin,
                 onIrARegistro = onIrARegistro,
-                onCerrarSesion = onCerrarSesion
+                onCerrarSesion = onCerrarSesion,
+                onSolicitarEliminarCuenta = { confirmarEliminacion = true }
             )
             PreferenciasPerfil(onVerNotificaciones = onVerNotificaciones)
+            PrivacidadPerfil(
+                onAbrirPoliticaPrivacidad = {
+                    runCatching { uriHandler.openUri(EnlacesLegales.privacyPolicy()) }
+                }
+            )
             SeccionSostenibilidadODS()
         }
         AvisoTemporal(

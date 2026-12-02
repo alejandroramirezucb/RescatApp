@@ -258,11 +258,11 @@ private fun SeccionTotalesPedido(pedido: Pedido, esNegocio: Boolean) {
                     colorValor = MaterialTheme.colorScheme.secondary
                 )
                 FilaDatoPedido(
-                    etiqueta = "Pago simulado",
+                    etiqueta = "Estado del pago",
                     valor = if (pedido.estadoPagoSimulado == EstadoPagoSimulado.ANULADO) {
-                        "Pago simulado anulado"
+                        "Pago anulado"
                     } else {
-                        "Pago simulado aprobado"
+                        "Pago confirmado"
                     }
                 )
             }

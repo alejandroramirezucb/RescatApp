@@ -12,6 +12,7 @@ data class PerfilUiState(
     val latitudTienda: Double? = null,
     val longitudTienda: Double? = null,
     val ubicacionPendiente: Boolean = false,
+    val eliminandoCuenta: Boolean = false,
     val mensaje: String? = null
 ) {
     val inicial: String

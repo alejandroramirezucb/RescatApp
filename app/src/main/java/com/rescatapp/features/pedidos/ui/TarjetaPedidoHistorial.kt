@@ -86,7 +86,7 @@ internal fun TarjetaPedidoHistorial(
                 EstadoHistorial(pedido.estado)
                 if (pedido.estadoPagoSimulado == EstadoPagoSimulado.ANULADO) {
                     Text(
-                        text = "Pago simulado anulado",
+                        text = "Pago anulado",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

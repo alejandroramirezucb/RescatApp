@@ -1,0 +1,23 @@
+{
+  "build": "1.0 (1)",
+  "checked_on": "2026-12-01",
+  "enforce": false,
+  "checks": {
+    "demo_account": "todo",
+    "live_backend": "pass",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "todo",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "Crear o verificar cuenta demo CLIENTE y NEGOCIO en Supabase antes de enviar a Play Console.",
+    "live_backend": "Proyecto Supabase activo y reglas RLS configuradas.",
+    "review_notes": "Completar instrucciones de acceso en Play Console App Access con las credenciales de prueba.",
+    "screenshots_match_build": "Capturar al menos 2 capturas reales de teléfono de esta compilación.",
+    "account_deletion_device_test": "Ejecutar supabase/sql/013_eliminacion_cuenta_play_store.sql y probar Perfil -> Eliminar cuenta y datos.",
+    "privacy_labels_match_runtime": "Sin SDKs de anuncios ni analítica; datos declarados coinciden con Supabase y osmdroid.",
+    "iap_reachable_by_reviewer": "N/A. Venta de alimentos físicos recogidos presencialmente en tienda, exenta de Google Play Billing según Sección 3."
+  }
+}

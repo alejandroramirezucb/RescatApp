@@ -22,6 +22,9 @@ interface SupabaseApi {
     @POST("auth/v1/signup")
     suspend fun registrarUsuario(@Body datos: Map<String, Any>): TokenDto
 
+    @POST("rest/v1/rpc/eliminar_mi_cuenta")
+    suspend fun eliminarMiCuenta(@Header("Authorization") token: String)
+
     @GET("rest/v1/perfiles?select=nombre,rol,direccion")
     suspend fun obtenerPerfil(
         @Header("Authorization") token: String,
