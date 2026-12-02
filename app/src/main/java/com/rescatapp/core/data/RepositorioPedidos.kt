@@ -5,7 +5,6 @@ import com.rescatapp.core.data.local.toEntity
 import com.rescatapp.core.data.remote.PedidoDto
 import com.rescatapp.core.data.remote.SupabaseApi
 import com.rescatapp.core.data.remote.mensajeDeError
-import com.rescatapp.core.model.DetalleItemPedido
 import com.rescatapp.core.model.ItemCarrito
 import com.rescatapp.core.model.Pedido
 import com.rescatapp.core.model.ResultadoOperacion
@@ -42,18 +41,7 @@ class RepositorioPedidos @Inject constructor(
         )
     }
 
-    suspend fun reservarCarrito(items: List<ItemCarrito>) = operar(
-        itemsRespaldo = items.map {
-            DetalleItemPedido(
-                ofertaId = it.oferta.id,
-                nombre = it.oferta.nombre,
-                cantidad = it.cantidad,
-                precioUnitario = it.oferta.precioRescate,
-                ahorroUnitario = it.oferta.ahorroPorUnidad,
-                pesoKgUnitario = it.oferta.pesoKg
-            )
-        }
-    ) { token ->
+    suspend fun reservarCarrito(items: List<ItemCarrito>) = operar { token ->
         api.reservarCarrito(
             token,
             mapOf(
@@ -84,34 +72,20 @@ class RepositorioPedidos @Inject constructor(
         )
     }
 
-    private suspend fun operar(
-        itemsRespaldo: List<DetalleItemPedido> = emptyList(),
-        accion: suspend (String) -> List<PedidoDto>
-    ): ResultadoOperacion = try {
-        val respuesta = accion(autenticacion.tokenObligatorio()).first().toDomain()
-        val itemsPrevios = if (respuesta.items.isEmpty()) {
-            itemsRespaldo.ifEmpty {
-                pedidoDao.buscarPorId(respuesta.id)?.toDomain()?.items.orEmpty()
-            }
-        } else {
-            respuesta.items
-        }
-        val pedido = if (respuesta.items.isEmpty() && itemsPrevios.isNotEmpty()) {
-            respuesta.copy(items = itemsPrevios)
-        } else {
-            respuesta
-        }
-        pedidoDao.insertarTodos(listOf(pedido.toEntity()))
+    private suspend fun operar(accion: suspend (String) -> List<PedidoDto>): ResultadoOperacion =
         try {
-            sincronizar()
+            val pedido = accion(autenticacion.tokenObligatorio()).first().toDomain()
+            pedidoDao.insertarTodos(listOf(pedido.toEntity()))
+            try {
+                sincronizar()
+            } catch (cancelacion: CancellationException) {
+                throw cancelacion
+            } catch (_: Exception) {
+            }
+            ResultadoOperacion.Exito(pedido)
         } catch (cancelacion: CancellationException) {
             throw cancelacion
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            ResultadoOperacion.Error(mensajeDeError(error))
         }
-        ResultadoOperacion.Exito(pedido)
-    } catch (cancelacion: CancellationException) {
-        throw cancelacion
-    } catch (error: Exception) {
-        ResultadoOperacion.Error(mensajeDeError(error))
-    }
 }

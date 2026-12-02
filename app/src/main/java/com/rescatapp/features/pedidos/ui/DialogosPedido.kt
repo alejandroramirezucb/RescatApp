@@ -1,35 +1,21 @@
 package com.rescatapp.features.pedidos.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.TaskAlt
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.components.CampoConError
 import com.rescatapp.core.designsystem.components.DialogoConfirmacion
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.Pedido
-import com.rescatapp.core.util.formatearHorario
 
 @Composable
 internal fun DialogoConfirmarAvance(
@@ -70,9 +56,8 @@ internal fun DialogoConfirmarAvance(
 @Composable
 internal fun DialogoConfirmarRetiro(
     pedido: Pedido,
-    onConfirmar: () -> Unit,
+    onConfirmar: (String) -> Unit,
     onDescartar: () -> Unit,
-    onCodigoConfirmado: ((String) -> Unit)? = null,
     antesDeHorario: Boolean = pedido.esAntesDelHorarioDeRetiro()
 ) {
     var codigo by remember { mutableStateOf("") }
@@ -80,13 +65,7 @@ internal fun DialogoConfirmarRetiro(
         titulo = "Confirmar retiro de pedido",
         textoConfirmar = "Confirmar entrega",
         icono = Icons.Outlined.TaskAlt,
-        onConfirmar = {
-            if (onCodigoConfirmado != null) {
-                onCodigoConfirmado(codigo.trim())
-            } else {
-                onConfirmar()
-            }
-        },
+        onConfirmar = { onConfirmar(codigo.trim()) },
         onDescartar = onDescartar
     ) {
         ResumenPedidoDialogo(pedido, esNegocio = true)
@@ -94,7 +73,7 @@ internal fun DialogoConfirmarRetiro(
             AvisoHorarioAnticipado(pedido)
         }
         CampoConError(
-            etiqueta = "Codigo que muestra el cliente",
+            etiqueta = "Código que muestra el cliente",
             valor = codigo,
             onValorCambiado = { codigo = it },
             ejemplo = "#APV-123"
@@ -107,45 +86,6 @@ internal fun DialogoConfirmarRetiro(
             text = "Al confirmar, el pedido quedará marcado como recogido.",
             style = MaterialTheme.typography.bodyMedium
         )
-    }
-}
-
-@Composable
-internal fun AvisoHorarioAnticipado(pedido: Pedido) {
-    val horario = formatearHorario(
-        pedido.fechaRetiro,
-        pedido.horaRetiroDesde,
-        pedido.horaRetiroHasta
-    )
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.WarningAmber,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "Horario de retiro anticipado",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = "Este pedido está programado para $horario. " +
-                        "Aún no inició el horario de retiro; verifica antes de continuar.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
     }
 }
 
@@ -179,27 +119,5 @@ internal fun DialogoCancelarPedido(
             text = "Solo se puede cancelar antes de que la tienda acepte el pedido.",
             style = MaterialTheme.typography.bodySmall
         )
-    }
-}
-
-@Composable
-private fun ResumenPedidoDialogo(pedido: Pedido, esNegocio: Boolean) {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(text = pedido.nombreOferta, style = MaterialTheme.typography.titleSmall)
-            Text(text = pedido.comercio, style = MaterialTheme.typography.bodySmall)
-            Text(
-                text = if (esNegocio) "Pedido #${pedido.id}" else pedido.codigoRescate,
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
     }
 }

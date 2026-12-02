@@ -113,18 +113,14 @@ class PedidoDtoTest {
     }
 
     @Test
-    fun pedidoSinPedidoItemsEnJsonUsaFallbackDeResumen() {
+    fun pedidoSinPedidoItemsSeMuestraComoUnSoloProducto() {
         json.remove("pedido_items")
-        json.addProperty("nombre_oferta", "1x 4 pedazos de pizza, 2x lasana")
+        json.addProperty("nombre_oferta", "Pack Sorpresa")
 
         val pedido = gson.fromJson(json, PedidoDto::class.java).toDomain()
 
-        assertEquals(0, pedido.items.size)
-        assertEquals(2, pedido.itemsDesglosados.size)
-        assertEquals(3, pedido.unidadesTotales)
-        assertEquals(
-            "Pedido #${pedido.id} · 2 productos (3 uds.)",
-            pedido.tituloResumen
-        )
+        assertEquals(1, pedido.itemsDesglosados.size)
+        assertEquals(1, pedido.unidadesTotales)
+        assertEquals("Pack Sorpresa", pedido.tituloResumen)
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.components.DetallesClientePedido
 import com.rescatapp.core.designsystem.components.ImagenCategoria
 import com.rescatapp.core.designsystem.components.IndicadorVerEspecificaciones
+import com.rescatapp.core.designsystem.components.SubtituloProductos
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
 import com.rescatapp.core.model.Categoria
 import com.rescatapp.core.model.EstadoPagoSimulado
@@ -67,15 +68,7 @@ internal fun TarjetaPedidoHistorial(
                         PrecioPedidoHistorial(pedido)
                     }
                 }
-                pedido.subtituloProductos?.let { subtitulo ->
-                    Text(
-                        text = subtitulo,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                SubtituloProductos(pedido)
                 Text(
                     text = pedido.comercio,
                     style = MaterialTheme.typography.bodyMedium,

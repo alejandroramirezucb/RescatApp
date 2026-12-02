@@ -43,10 +43,9 @@ class DetalleViewModel @Inject constructor(
 
     fun agregarAlCarrito() {
         val oferta = uiState.value.oferta ?: return
-        val comercioEnCarrito = repositorioCarrito.carrito.value.comercioActual
         if (!repositorioCarrito.agregar(oferta)) {
-            val origen = comercioEnCarrito ?: "otro comercio"
-            mensaje.value = "Tu carrito ya tiene productos de $origen. " +
+            val comercio = repositorioCarrito.carrito.value.comercios
+            mensaje.value = "Tu carrito ya tiene productos de $comercio. " +
                 "Finaliza o vacía el carrito para pedir en otro negocio."
             return
         }

@@ -8,19 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rescatapp.core.designsystem.theme.RescatAppTheme
@@ -46,13 +41,10 @@ fun TarjetaPedido(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        val modificadorResumen = if (onVerDetalle != null) {
-            Modifier.fillMaxWidth().clickable(onClick = onVerDetalle).padding(16.dp)
-        } else {
-            Modifier.fillMaxWidth().padding(16.dp)
-        }
         Row(
-            modifier = modificadorResumen,
+            modifier = Modifier.fillMaxWidth()
+                .let { if (onVerDetalle != null) it.clickable(onClick = onVerDetalle) else it }
+                .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ImagenCategoria(
@@ -73,15 +65,7 @@ fun TarjetaPedido(
                         text = pedido.tituloResumen,
                         style = MaterialTheme.typography.titleMedium
                     )
-                    pedido.subtituloProductos?.let { subtitulo ->
-                        Text(
-                            text = subtitulo,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    SubtituloProductos(pedido)
                     Text(
                         text = pedido.precioPagado.formatearDinero(),
                         style = MaterialTheme.typography.titleLarge,
@@ -114,46 +98,26 @@ fun TarjetaPedido(
     }
 }
 
-@Composable
-fun IndicadorVerEspecificaciones(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(
-            text = "Ver especificaciones",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp)
-        )
-    }
-}
+private val pedidoEjemplo = Pedido(
+    id = 1,
+    ofertaId = 14,
+    nombreOferta = "Pack Sorpresa",
+    comercio = "Panadería La Central",
+    categoria = Categoria.PANADERIA,
+    precioPagado = 25.0,
+    ahorro = 20.0,
+    pesoKg = 1.0,
+    horaRetiroDesde = "18:00",
+    horaRetiroHasta = "20:00",
+    estado = EstadoPedido.PREPARANDO
+)
 
 @Preview(name = "Tarjeta Pedido Activo", showBackground = true, widthDp = 360)
 @Preview(name = "Pedido con texto grande", widthDp = 320, fontScale = 1.5f)
 @Composable
 private fun TarjetaPedidoActivoPreview() {
-    val pedido = Pedido(
-        id = 1,
-        ofertaId = 14,
-        nombreOferta = "Pack Sorpresa",
-        comercio = "Panadería La Central",
-        categoria = Categoria.PANADERIA,
-        precioPagado = 25.0,
-        ahorro = 20.0,
-        pesoKg = 1.0,
-        horaRetiroDesde = "18:00",
-        horaRetiroHasta = "20:00",
-        estado = EstadoPedido.PREPARANDO
-    )
     RescatAppTheme {
-        TarjetaPedido(pedido = pedido) {
+        TarjetaPedido(pedido = pedidoEjemplo) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             BarraProgresoPedido(
                 pasos = listOf(
@@ -171,18 +135,7 @@ private fun TarjetaPedidoActivoPreview() {
 @Preview(name = "Tarjeta Pedido Historial", showBackground = true)
 @Composable
 private fun TarjetaPedidoHistorialPreview() {
-    val pedido = Pedido(
-        id = 2,
-        ofertaId = 14,
-        nombreOferta = "Pack Sorpresa",
-        comercio = "Panadería La Central",
-        categoria = Categoria.PANADERIA,
-        precioPagado = 25.0,
-        ahorro = 20.0,
-        pesoKg = 1.0,
-        horaRetiroDesde = "18:00",
-        horaRetiroHasta = "20:00",
-        estado = EstadoPedido.RECOGIDO
-    )
-    RescatAppTheme { TarjetaPedido(pedido = pedido) }
+    RescatAppTheme {
+        TarjetaPedido(pedido = pedidoEjemplo.copy(id = 2, estado = EstadoPedido.RECOGIDO))
+    }
 }

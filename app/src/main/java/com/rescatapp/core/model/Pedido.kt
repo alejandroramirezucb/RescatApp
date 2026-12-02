@@ -5,8 +5,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-private val PATRON_ITEM_RESUMEN = Regex("""^(\d+)x\s+(.+)$""")
-
 data class DetalleItemPedido(
     val ofertaId: Int,
     val nombre: String,
@@ -18,14 +16,8 @@ data class DetalleItemPedido(
     val subtotal: Double
         get() = precioUnitario * cantidad
 
-    val ahorroTotal: Double
-        get() = ahorroUnitario * cantidad
-
     val pesoTotal: Double
         get() = pesoKgUnitario * cantidad
-
-    val tieneDesgloseMonetario: Boolean
-        get() = precioUnitario > 0.0
 }
 
 data class Pedido(
@@ -56,55 +48,8 @@ data class Pedido(
         get() = codigoServidor.orEmpty()
 
     val itemsDesglosados: List<DetalleItemPedido>
-        get() {
-            if (items.isNotEmpty()) return items
-            val partes = nombreOferta.split(", ").mapNotNull { segmento ->
-                val coincidencia = PATRON_ITEM_RESUMEN.matchEntire(segmento.trim())
-                    ?: return@mapNotNull null
-                val cantidad = coincidencia.groupValues[1].toIntOrNull()?.takeIf { it > 0 }
-                    ?: return@mapNotNull null
-                val nombre = coincidencia.groupValues[2].trim().takeIf { it.isNotEmpty() }
-                    ?: return@mapNotNull null
-                cantidad to nombre
-            }
-            val totalSegmentos = nombreOferta.split(", ").size
-            return when {
-                partes.size == totalSegmentos && partes.size == 1 -> {
-                    val (cantidad, nombre) = partes.first()
-                    listOf(
-                        DetalleItemPedido(
-                            ofertaId = ofertaId,
-                            nombre = nombre,
-                            cantidad = cantidad,
-                            precioUnitario = precioPagado / cantidad,
-                            ahorroUnitario = ahorro / cantidad,
-                            pesoKgUnitario = pesoKg / cantidad
-                        )
-                    )
-                }
-
-                partes.size == totalSegmentos && partes.size > 1 -> {
-                    partes.map { (cantidad, nombre) ->
-                        DetalleItemPedido(
-                            ofertaId = ofertaId,
-                            nombre = nombre,
-                            cantidad = cantidad,
-                            precioUnitario = 0.0
-                        )
-                    }
-                }
-
-                else -> listOf(
-                    DetalleItemPedido(
-                        ofertaId = ofertaId,
-                        nombre = nombreOferta,
-                        cantidad = 1,
-                        precioUnitario = precioPagado,
-                        ahorroUnitario = ahorro,
-                        pesoKgUnitario = pesoKg
-                    )
-                )
-            }
+        get() = items.ifEmpty {
+            listOf(DetalleItemPedido(ofertaId, nombreOferta, 1, precioPagado, ahorro, pesoKg))
         }
 
     val unidadesTotales: Int

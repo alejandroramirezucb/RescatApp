@@ -5,9 +5,6 @@ import com.rescatapp.core.data.remote.PedidoDto
 import com.rescatapp.core.data.remote.PerfilDto
 import com.rescatapp.core.data.remote.SupabaseApi
 import com.rescatapp.core.data.remote.TokenDto
-import com.rescatapp.core.model.DetalleItemPedido
-import com.rescatapp.core.model.EstadoPagoSimulado.ANULADO
-import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.Notificacion
 import com.rescatapp.core.model.Oferta
 import com.rescatapp.core.model.Pedido
@@ -23,7 +20,6 @@ class SupabaseApiFalsa(
     val pedidos = pedidos.toMutableList()
     val notificaciones = notificaciones.toMutableList()
     val ofertasCreadas = mutableListOf<Map<String, Any?>>()
-    private val itemsPorPedido = mutableMapOf<Int, List<Pair<Int, Int>>>()
     var negocios = listOf(NegocioDto(1, "Panadería La Central"))
     var perfil = PerfilDto("Ana Pérez", "CLIENTE")
     var confirmarCorreo = false
@@ -98,90 +94,17 @@ class SupabaseApiFalsa(
     override suspend fun reservarOferta(token: String, datos: Map<String, Any>) = responder {
         val oferta = ofertas.first { it.id == datos["p_oferta_id"] }
         if (oferta.estaAgotada) throw errorServidor("Esta oferta está agotada")
-        reemplazarOferta(oferta.id) { it.copy(cantidadDisponible = it.cantidadDisponible - 1) }
-        val pedidoBase = oferta.crearPedido((pedidos.maxOfOrNull { it.id } ?: 0) + 1)
-        val itemUnico = DetalleItemPedido(
-            ofertaId = oferta.id,
-            nombre = oferta.nombre,
-            cantidad = 1,
-            precioUnitario = oferta.precioRescate,
-            ahorroUnitario = oferta.ahorroPorUnidad,
-            pesoKgUnitario = oferta.pesoKg
-        )
-        pedidos.guardar(pedidoBase.copy(items = listOf(itemUnico)))
+        ofertas.cambiarStock(oferta.id, -1)
+        pedidos.guardar(oferta.crearPedido(siguienteIdPedido()))
     }
 
-    @Suppress("UNCHECKED_CAST")
-    override suspend fun reservarCarrito(token: String, datos: Map<String, Any>) = responder {
-        val itemsBrutos = datos["p_items"] as? List<Map<String, Any>> ?: emptyList()
-        if (itemsBrutos.isEmpty()) throw errorServidor("El carrito esta vacio")
-        val solicitados = itemsBrutos.map {
-            (it["oferta_id"] as Int) to (it["cantidad"] as Int)
-        }
-        val ofertasElegidas = solicitados.map { (id, cantidad) ->
-            val oferta = ofertas.first { it.id == id }
-            if (cantidad <= 0 || oferta.cantidadDisponible < cantidad) {
-                throw errorServidor("No hay stock suficiente para ${oferta.nombre}")
-            }
-            oferta to cantidad
-        }
-        val primerComercio = ofertasElegidas.first().first.comercio
-        if (ofertasElegidas.any { (oferta, _) ->
-                !oferta.comercio.equals(primerComercio, ignoreCase = true)
-            }
-        ) {
-            throw errorServidor(
-                "Todos los productos del carrito deben pertenecer al mismo negocio"
-            )
-        }
-        ofertasElegidas.forEach { (oferta, cantidad) ->
-            reemplazarOferta(oferta.id) {
-                it.copy(cantidadDisponible = it.cantidadDisponible - cantidad)
-            }
-        }
-        val primera = ofertasElegidas.first().first
-        val nuevoId = (pedidos.maxOfOrNull { it.id } ?: 0) + 1
-        itemsPorPedido[nuevoId] = solicitados
-        val resumen = ofertasElegidas.joinToString(", ") { (oferta, cantidad) ->
-            "${cantidad}x ${oferta.nombre}"
-        }
-        val detalleItems = ofertasElegidas.map { (oferta, cantidad) ->
-            DetalleItemPedido(
-                ofertaId = oferta.id,
-                nombre = oferta.nombre,
-                cantidad = cantidad,
-                precioUnitario = oferta.precioRescate,
-                ahorroUnitario = oferta.ahorroPorUnidad,
-                pesoKgUnitario = oferta.pesoKg
-            )
-        }
-        val pedidoConsolidado = primera.crearPedido(nuevoId).copy(
-            nombreOferta = resumen,
-            precioPagado = ofertasElegidas.sumOf { (oferta, c) -> oferta.precioRescate * c },
-            ahorro = ofertasElegidas.sumOf { (oferta, c) -> oferta.ahorroPorUnidad * c },
-            pesoKg = ofertasElegidas.sumOf { (oferta, c) -> oferta.pesoKg * c },
-            items = detalleItems
-        )
-        pedidos.guardar(pedidoConsolidado)
-    }
+    override suspend fun reservarCarrito(token: String, datos: Map<String, Any>) =
+        responder { reservarItems(datos) }
 
     override suspend fun cancelarPedido(token: String, datos: Map<String, Any>): List<PedidoDto> {
         cancelacionesSolicitadas++
         esperaCancelacion?.await()
-        fallo?.let { throw it }
-        val pedido = pedidos.first { it.id == datos["p_pedido_id"] }
-        if (pedido.estado == EstadoPedido.CANCELADO) return listOf(pedido.aDto())
-        if (pedido.estado != EstadoPedido.RESERVADO) {
-            throw errorServidor("Solo puedes cancelar un pedido reservado")
-        }
-        val items = itemsPorPedido[pedido.id] ?: listOf(pedido.ofertaId to 1)
-        items.forEach { (ofertaId, cantidad) ->
-            reemplazarOferta(ofertaId) {
-                it.copy(cantidadDisponible = it.cantidadDisponible + cantidad)
-            }
-        }
-        val cancelado = pedido.copy(estado = EstadoPedido.CANCELADO, estadoPagoSimulado = ANULADO)
-        return pedidos.guardar(cancelado)
+        return responder { cancelar(datos["p_pedido_id"] as Int) }
     }
 
     override suspend fun avanzarPedido(token: String, datos: Map<String, Any?>) = responder {

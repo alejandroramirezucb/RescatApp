@@ -82,3 +82,23 @@ private fun SelectorPestanasPedidosPreview() {
         }
     }
 }
+
+@Composable
+internal fun EncabezadoPedidos(esNegocio: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Mis pedidos",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        Text(
+            text = if (esNegocio) {
+                "Organiza la preparación y entrega de cada pack."
+            } else {
+                "Sigue tus rescates y consulta tus pedidos anteriores."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}

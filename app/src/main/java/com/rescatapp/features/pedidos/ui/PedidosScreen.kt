@@ -3,7 +3,6 @@ package com.rescatapp.features.pedidos.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,15 +58,11 @@ fun PedidosScreen(viewModel: PedidosViewModel = hiltViewModel()) {
     pedidoParaConfirmarRetiro?.let { pedido ->
         DialogoConfirmarRetiro(
             pedido = pedido,
-            onConfirmar = {
-                pedidoParaConfirmarRetiro = null
-                viewModel.avanzar(pedido.id)
-            },
-            onDescartar = { pedidoParaConfirmarRetiro = null },
-            onCodigoConfirmado = { codigo ->
+            onConfirmar = { codigo ->
                 pedidoParaConfirmarRetiro = null
                 viewModel.avanzar(pedido.id, codigo)
-            }
+            },
+            onDescartar = { pedidoParaConfirmarRetiro = null }
         )
     }
 
@@ -90,24 +84,7 @@ fun PedidosScreen(viewModel: PedidosViewModel = hiltViewModel()) {
             contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Mis pedidos",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                    Text(
-                        text = if (estado.esNegocio) {
-                            "Organiza la preparación y entrega de cada pack."
-                        } else {
-                            "Sigue tus rescates y consulta tus pedidos anteriores."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            item { EncabezadoPedidos(estado.esNegocio) }
             item { SelectorPestanasPedidos(estado.pestana, viewModel::seleccionarPestana) }
             if (estado.pestanaSinPedidos) {
                 item {

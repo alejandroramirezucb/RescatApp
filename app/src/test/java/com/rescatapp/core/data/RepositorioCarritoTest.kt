@@ -57,7 +57,7 @@ class RepositorioCarritoTest {
 
         assertFalse(aceptada)
         assertEquals(listOf(14), repositorio.carrito.value.items.map { it.oferta.id })
-        assertEquals("Panadería La Central", repositorio.carrito.value.comercioActual)
+        assertEquals("Panadería La Central", repositorio.carrito.value.comercios)
     }
 
     @Test
@@ -68,6 +68,6 @@ class RepositorioCarritoTest {
 
         assertTrue(repositorio.carrito.value.items.isEmpty())
         assertTrue(repositorio.agregar(pizzaFamiliar))
-        assertEquals("Pizzería Don Marco", repositorio.carrito.value.comercioActual)
+        assertEquals("Pizzería Don Marco", repositorio.carrito.value.comercios)
     }
 }

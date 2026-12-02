@@ -8,6 +8,7 @@ import com.rescatapp.core.data.remote.PedidoItemDto
 import com.rescatapp.core.data.remote.TokenDto
 import com.rescatapp.core.data.remote.UsuarioDto
 import com.rescatapp.core.model.Categoria
+import com.rescatapp.core.model.DetalleItemPedido
 import com.rescatapp.core.model.EstadoPedido
 import com.rescatapp.core.model.Notificacion
 import com.rescatapp.core.model.Oferta
@@ -82,6 +83,18 @@ fun Oferta.crearPedido(idPedido: Int, estado: EstadoPedido = EstadoPedido.RESERV
     estado = estado,
     imagenUri = imagenUri
 )
+
+fun Oferta.aItemPedido(cantidad: Int) =
+    DetalleItemPedido(id, nombre, cantidad, precioRescate, ahorroPorUnidad, pesoKg)
+
+fun Oferta.crearPedidoCarrito(idPedido: Int, items: List<DetalleItemPedido>) =
+    crearPedido(idPedido).copy(
+        nombreOferta = items.joinToString(", ") { "${it.cantidad}x ${it.nombre}" },
+        precioPagado = items.sumOf { it.subtotal },
+        ahorro = items.sumOf { it.ahorroUnitario * it.cantidad },
+        pesoKg = items.sumOf { it.pesoTotal },
+        items = items
+    )
 
 fun tokenDePrueba() =
     TokenDto("acceso", "renovacion", 3600, UsuarioDto(USUARIO_PRUEBA, "ana@correo.com"))
